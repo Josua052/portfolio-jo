@@ -288,7 +288,12 @@ export default function ProjectsSection() {
                           {/* Left Column: Descriptions, Actions & Tech Stack */}
                           <div className="expanded-left">
                             <div className="expanded-meta-header">
-                              <h4 className="expanded-subtitle">{project.subtitle}</h4>
+                              <div className="expanded-meta-titles">
+                                <h4 className="expanded-subtitle">{project.subtitle}</h4>
+                                {project.role && (
+                                  <p className="expanded-role">{project.role}</p>
+                                )}
+                              </div>
                               {project.period && (
                                 <span className="expanded-period">{project.period}</span>
                               )}
@@ -575,17 +580,28 @@ export default function ProjectsSection() {
         }
         .expanded-meta-header {
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
           width: 100%;
           gap: 1rem;
           margin-bottom: 1.25rem;
           flex-wrap: wrap;
         }
+        .expanded-meta-titles {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
         .expanded-subtitle {
           font-size: 1.15rem;
           font-weight: 600;
           color: var(--foreground);
+          margin: 0;
+        }
+        .expanded-role {
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: var(--muted);
           margin: 0;
         }
         .expanded-period {

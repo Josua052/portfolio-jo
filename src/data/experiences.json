@@ -1,31 +1,30 @@
 [
   {
-    "company": "Sinar Sakti Motor",
-    "location": "Jakarta · Remote",
-    "role": "Full-Stack Developer & Technical Consultant",
-    "period": "Aug 2026 – Sep 2026",
+    "company": "PT ANTAM (Persero) Tbk.",
+    "location": "Jakarta · Onsite",
+    "role": "IT Application Support",
+    "period": "Sep 2026 – Present",
     "index": "01",
     "highlight": true,
     "tags": [
-      "Go",
-      "Gin",
-      "GORM",
-      "PostgreSQL",
-      "Redis",
-      "Asynq",
-      "React 19",
-      "TypeScript",
-      "Vite",
-      "Tailwind CSS v4",
-      "TanStack Query v5",
-      "Zod"
+      "Application Support",
+      "Application Monitoring",
+      "Troubleshooting",
+      "Incident Management",
+      "SQL",
+      "Database Validation",
+      "Elastic (Log Monitoring)",
+      "Issue Tracking",
+      "Technical Documentation",
+      "Cross-functional Coordination"
     ],
     "points": [
-      "Led end-to-end engineering and architectural design as the sole technical partner, owning the complete SDLC from BRD/PRD requirements analysis and database schema modeling (23+ domain tables) to full-stack implementation and security hardening.",
-      "Architected a high-concurrency backend ecosystem using Go (Gin, GORM) and PostgreSQL multi-schema architecture, integrating Redis for session rate-limiting/caching and Asynq for asynchronous background job processing.",
-      "Engineered critical financial algorithms, including dynamic Dollar-Cost Averaging (DCA / Moving Average Cost) recalculation and a 2-phase stock reservation mechanism with pessimistic database locking to eliminate race conditions and stock overselling across multi-warehouse channels.",
-      "Developed a modular, type-safe frontend dashboard using React 19, TypeScript (strict mode), Vite, and Tailwind CSS v4, delivering responsive multi-role interfaces with zero layout shift, skeleton loaders, and schema-first form validation via Zod.",
-      "Implemented enterprise-grade security and privacy controls, including dual-token JWT authentication via httpOnly cookies, strict RBAC with automated cost-price masking for non-executive roles, CSRF protection, and append-only audit logging for all financial operations."
+      "Provide day-to-day IT application support for retail gold sales operations to ensure system availability and smooth business processes.",
+      "Monitor application performance, logs, and operational activities to identify system anomalies and disruptions affecting retail workflows.",
+      "Investigate and troubleshoot user-reported application issues through root-cause analysis and database validation.",
+      "Coordinate with IT teams and business stakeholders to escalate technical issues, track resolution progress, and minimize operational disruption.",
+      "Assist users with application inquiries and operational issues to maintain system usability and business continuity.",
+      "Document reported incidents, troubleshooting steps, and issue resolutions to support incident tracking, recurring problem analysis, and continuous improvement."
     ]
   },
   {
