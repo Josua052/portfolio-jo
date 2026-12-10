@@ -92,17 +92,18 @@ export default function GalleryCard({
         */
         .gc-accordion-wrap {
           position: relative;
-          flex: 1 1 10%;
-          min-width: 80px; /* Minimum width when compressed */
-          height: 480px;   /* Fixed height for the accordion slice */
+          flex: 1 1 0%;
+          min-width: 0;
+          height: 480px;
           border-radius: 20px;
           overflow: hidden;
           cursor: pointer;
-          /* Transition for flex-grow expansion */
         }
 
-        .gc-accordion-wrap:hover {
-          flex: 1 1 60%;
+        .gc-accordion-wrap:hover,
+        .gc-accordion-wrap:focus-visible {
+          flex: 5.5 1 0%;
+          outline: none;
         }
 
         .gc-accordion-inner {
@@ -198,7 +199,7 @@ export default function GalleryCard({
           font-weight: 700;
           letter-spacing: 0.1em;
           text-transform: uppercase;
-          color: var(--primary);
+          color: rgba(255, 255, 255, 0.78);
         }
 
         .gc-title {
@@ -243,7 +244,8 @@ export default function GalleryCard({
             height: 350px; /* Fixed standard height */
           }
 
-          .gc-accordion-wrap:hover {
+          .gc-accordion-wrap:hover,
+          .gc-accordion-wrap:focus-visible {
             flex: none;
             height: 350px; /* No expansion */
           }

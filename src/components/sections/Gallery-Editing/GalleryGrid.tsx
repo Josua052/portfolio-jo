@@ -484,12 +484,13 @@ export default function GalleryGrid() {
           width: 100% !important;
         }
 
-        /* Accordion Layout */
+        /* Accordion Layout — single-row horizontal expand/compress */
         .gg-accordion {
           display: flex;
-          flex-wrap: wrap;
-          gap: 1rem;
+          flex-wrap: nowrap;
+          gap: 0.75rem;
           width: 100%;
+          overflow: hidden;
         }
 
         @media (max-width: 768px) {
