@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Github,
   Instagram,
@@ -14,11 +14,29 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { LifeSeconds } from "./LifeSeconds";
 import LiveTime from "@/components/ui/LiveTime";
 
-export default function HeroSection() {
+/**
+ * Path gambar cover pada bagian atas Hero.
+ * Isi dengan path lokal di /public (misal "/images/dashboard/hero-cover.jpg") atau URL gambar.
+ */
+const HERO_COVER_IMAGE = "/images/dashboard/hero-cover.jpg";
+
+type HeroSectionProps = {
+  coverImage?: string;
+};
+
+export default function HeroSection({
+  coverImage = HERO_COVER_IMAGE,
+}: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null);
+
+  const normalizedCover = coverImage.trim();
+  const hasCoverImage =
+    Boolean(normalizedCover) && failedCoverSrc !== normalizedCover;
 
   const { scrollY } = useScroll();
   const opacityScroll = useTransform(scrollY, [0, 600], [1, 0]);
+  const yCoverScroll = useTransform(scrollY, [0, 600], [0, 64]);
   const yUpScroll = useTransform(scrollY, [0, 600], [0, -100]);
   const xLeftScroll = useTransform(scrollY, [0, 600], [0, -100]);
   const xRightScroll = useTransform(scrollY, [0, 600], [0, 100]);
@@ -51,6 +69,30 @@ export default function HeroSection() {
       <div className="hero-orb hero-orb-1" aria-hidden />
       <div className="hero-orb hero-orb-2" aria-hidden />
       <div className="hero-noise" aria-hidden />
+
+      {/* ── Top Cover Banner ── */}
+      <motion.div
+        className="hero-cover"
+        style={{ opacity: opacityScroll }}
+        aria-hidden
+      >
+        <motion.div className="hero-cover-media" style={{ y: yCoverScroll }}>
+          {hasCoverImage ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={normalizedCover}
+              alt=""
+              className="hero-cover-img"
+              loading="eager"
+              decoding="async"
+              onError={() => setFailedCoverSrc(normalizedCover)}
+            />
+          ) : (
+            <div className="hero-cover-placeholder" />
+          )}
+        </motion.div>
+        <div className="hero-cover-fade" />
+      </motion.div>
 
       {/* ── Huge Background Name ── */}
       <div className="hero-bg-text-wrapper" aria-hidden>
@@ -273,6 +315,73 @@ export default function HeroSection() {
         }
         .hero-orb-1 { width: 500px; height: 500px; top: -10%; right: 5%; background: #6366f1; }
         .hero-orb-2 { width: 450px; height: 450px; bottom: 0%; left: 5%; background: #0ea5e9; }
+
+        /* ── Top Cover Banner ── */
+        .hero-cover {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: clamp(300px, 52vh, 540px);
+          z-index: 1;
+          overflow: hidden;
+          pointer-events: none;
+          mask-image: linear-gradient(
+            to bottom,
+            black 0%,
+            black 72%,
+            rgba(0, 0, 0, 0.55) 86%,
+            transparent 100%
+          );
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            black 0%,
+            black 72%,
+            rgba(0, 0, 0, 0.55) 86%,
+            transparent 100%
+          );
+        }
+
+        .hero-cover-media {
+          position: absolute;
+          inset: -32px 0 0 0;
+          will-change: transform;
+        }
+
+        .hero-cover-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          display: block;
+        }
+
+        .hero-cover-placeholder {
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--foreground) 7%, var(--background)) 0%,
+            color-mix(in srgb, var(--foreground) 3%, var(--background)) 55%,
+            transparent 100%
+          );
+        }
+
+        .hero-cover-fade {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            to bottom,
+            transparent 0%,
+            transparent 26%,
+            color-mix(in srgb, var(--background) 14%, transparent) 44%,
+            color-mix(in srgb, var(--background) 42%, transparent) 62%,
+            color-mix(in srgb, var(--background) 74%, transparent) 78%,
+            color-mix(in srgb, var(--background) 94%, transparent) 91%,
+            var(--background) 100%
+          );
+          pointer-events: none;
+        }
 
         /* ── Huge BG Text ── */
         .hero-bg-text-wrapper {
@@ -557,6 +666,9 @@ export default function HeroSection() {
 
         /* ── Responsive ── */
         @media (max-width: 1024px) {
+          .hero-cover {
+            height: clamp(260px, 46dvh, 420px);
+          }
           .hero-content-layer {
             display: block; /* Disable flex to use strict absolute positioning */
             padding: 0;
@@ -594,6 +706,9 @@ export default function HeroSection() {
         }
 
         @media (max-width: 640px) {
+          .hero-cover {
+            height: clamp(230px, 42dvh, 340px);
+          }
           .hero-bg-text {
             font-size: clamp(4rem, 24vw, 8rem);
           }
