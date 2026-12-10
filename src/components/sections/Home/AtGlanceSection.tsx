@@ -1,9 +1,15 @@
-import Card from "@/components/ui/Card";
-import AnimatedElement from "@/components/ui/AnimatedElement";
+"use client";
+
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import LiveTime from "@/components/ui/LiveTime";
-import { MapPin, Github, Clock, Zap, ArrowUpRight } from "lucide-react";
-import Map2D from "@/components/Map2D";
+import LocationGlobe from "@/components/LocationGlobe";
 import {
+  MapPin,
+  Github,
+  Clock,
+  ArrowUpRight,
   Atom,
   Globe,
   FileCode,
@@ -11,71 +17,58 @@ import {
   Server,
   Database,
   GitBranch,
+  Layers,
+  Terminal,
+  Search,
 } from "lucide-react";
 
 /* ─────────────────────────────────────────────
-   Tech Stack Data
+   Static Data
 ───────────────────────────────────────────── */
 export const TECH_STACK = [
-  { name: "React", color: "#61DAFB", icon: <Atom className="w-5 h-5" /> },
-  { name: "Next.js", color: "#ffffff", icon: <Globe className="w-5 h-5" /> },
+  { name: "React", color: "#0ea5e9", icon: <Atom className="w-4 h-4" /> },
+  {
+    name: "Next.js",
+    color: "var(--foreground)",
+    icon: <Globe className="w-4 h-4" />,
+  },
   {
     name: "TypeScript",
     color: "#3178C6",
-    icon: <FileCode className="w-5 h-5" />,
+    icon: <FileCode className="w-4 h-4" />,
   },
-  { name: "Tailwind", color: "#06B6D4", icon: <Wind className="w-5 h-5" /> },
-  { name: "Node.js", color: "#68A063", icon: <Server className="w-5 h-5" /> },
-  { name: "MySQL", color: "#4479A1", icon: <Database className="w-5 h-5" /> },
+  { name: "Golang", color: "#00ADD8", icon: <Terminal className="w-4 h-4" /> },
+  { name: "Node.js", color: "#16a34a", icon: <Server className="w-4 h-4" /> },
+  { name: "Tailwind", color: "#06B6D4", icon: <Wind className="w-4 h-4" /> },
   {
     name: "PostgreSQL",
     color: "#336791",
-    icon: <Database className="w-5 h-5" />,
+    icon: <Database className="w-4 h-4" />,
   },
-  { name: "Git", color: "#F05032", icon: <GitBranch className="w-5 h-5" /> },
+  { name: "MySQL", color: "#4479A1", icon: <Database className="w-4 h-4" /> },
+  { name: "Elastic", color: "#00BFB3", icon: <Search className="w-4 h-4" /> },
+  { name: "Git", color: "#F05032", icon: <GitBranch className="w-4 h-4" /> },
 ];
 
-/* ─────────────────────────────────────────────
-   Tech Pill
-───────────────────────────────────────────── */
-function TechPill({ tech }: { tech: (typeof TECH_STACK)[0] }) {
-  return (
-    <div className="ags-pill">
-      <span className="ags-pill-icon" style={{ color: tech.color }}>
-        {tech.icon}
-      </span>
-      <span className="ags-pill-label">{tech.name}</span>
-    </div>
-  );
-}
+const FOCUS_ROLES = [
+  "Frontend",
+  "Fullstack",
+  "UI/UX Designer",
+  "Business Analyst",
+  "IT PM",
+];
 
-/* ─────────────────────────────────────────────
-   Dual-direction Marquee
-───────────────────────────────────────────── */
-function TechStackMarquee() {
-  const row1 = [...TECH_STACK, ...TECH_STACK, ...TECH_STACK];
-  const row2 = [...TECH_STACK, ...TECH_STACK, ...TECH_STACK].reverse();
-  return (
-    <div className="ags-marquee-wrap">
-      {/* Row 1 — left → right */}
-      <div className="ags-marquee-mask">
-        <div className="ags-marquee-track ags-fwd">
-          {row1.map((t, i) => (
-            <TechPill key={`r1-${i}`} tech={t} />
-          ))}
-        </div>
-      </div>
-      {/* Row 2 — right → left */}
-      <div className="ags-marquee-mask">
-        <div className="ags-marquee-track ags-rev">
-          {row2.map((t, i) => (
-            <TechPill key={`r2-${i}`} tech={t} />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const CONTRIBUTION_SCALE = [
+  "rgba(99, 102, 241, 0.14)",
+  "rgba(99, 102, 241, 0.34)",
+  "rgba(99, 102, 241, 0.56)",
+  "rgba(99, 102, 241, 0.8)",
+  "#6366f1",
+];
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const REVEAL_VIEWPORT = { once: true, amount: 0.18 } as const;
 
 /* ─────────────────────────────────────────────
    AtGlanceSection — default export
@@ -83,138 +76,197 @@ function TechStackMarquee() {
 export default function AtGlanceSection() {
   return (
     <section className="ags-section">
-      {/* Dot-grid background */}
       <div className="ags-dotgrid" aria-hidden />
 
       <div className="container-custom ags-inner">
-        {/* ── Editorial Heading ── */}
-        <AnimatedElement delay={0} initialY={30} exitY={-40}>
-          <div className="ags-heading-wrap">
-            <p className="ags-eyebrow">/ at a glance</p>
-            <div className="ags-heading-row">
-              <h2 className="ags-heading">
-                Quick
-                <br />
-                <span className="ags-heading-outline">Overview</span>
-              </h2>
-              <p className="ags-heading-sub">
-                Locations, GitHub activity, and the technologies I use daily in
-                building digital products.
+        {/* ── Editorial Heading (preserved typography) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
+          className="ags-heading-wrap"
+        >
+          <p className="ags-eyebrow">/ at a glance</p>
+          <div className="ags-heading-row">
+            <h2 className="ags-heading">
+              Quick
+              <br />
+              <span className="ags-heading-outline">Overview</span>
+            </h2>
+            <p className="ags-heading-sub">
+              Locations, GitHub activity, and the technologies I use daily in
+              building digital products.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* ── 12-Col Bento Grid ── */}
+        <div className="ags-bento">
+          {/* ① Location & 3D Globe (Top-Left · 7 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.05, ease: EASE_OUT }}
+            className="ags-card ags-card-dark ags-span-7"
+          >
+            <div className="ags-card-header">
+              <span className="ags-label ags-label-dark">
+                <MapPin className="w-3.5 h-3.5" />
+                Location
+              </span>
+              <span className="ags-coords-badge">6.2088° S · 106.8456° E</span>
+            </div>
+
+            <div className="ags-globe-stage">
+              <LocationGlobe />
+            </div>
+
+            <div className="ags-telemetry-bar">
+              <span className="ags-telemetry-tz">
+                <Clock className="w-3.5 h-3.5 opacity-65" />
+                WIB (UTC+7)
+              </span>
+              <span className="ags-telemetry-time">
+                <LiveTime />
+              </span>
+            </div>
+          </motion.div>
+
+          {/* ② Status & Focus Areas (Top-Right · 5 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT }}
+            className="ags-card ags-card-light ags-span-5"
+          >
+            <div className="ags-card-header">
+              <span className="ags-label">Status</span>
+              <span className="ags-status-pill">
+                <span className="ags-status-dot" />
+                Available
+              </span>
+            </div>
+
+            <div className="ags-status-body">
+              <h3 className="ags-status-title">Open to Work</h3>
+              <p className="ags-status-desc">
+                Ready for freelance &amp; full-time opportunities.
               </p>
             </div>
-          </div>
-        </AnimatedElement>
 
-        {/* ── Bento Grid ── */}
-        <div className="ags-bento">
-          {/* ① Globe / Location */}
-          <AnimatedElement className="ags-wrap-globe" initialX={-40} initialY={0} exitX={-40} exitY={0}>
-            <div className="ags-cell w-full h-full ags-cell-globe">
-              <div className="ags-cell-header mb-4">
-                <span className="ags-cell-label text-white/80">
-                  <MapPin className="w-3.5 h-3.5" />
-                  Location
-                </span>
-                <span className="ags-cell-badge ags-badge-green">
-                  <span className="ags-pulse" />
-                  Available
-                </span>
-              </div>
-
-              <div className="ags-globe-wrap">
-                <Map2D />
-              </div>
-
-              {/* Live time */}
-              <div className="ags-time-row">
-                <Clock className="w-3.5 h-3.5 text-white/70" />
-                <span className="ags-time-label text-white/70">WIB (UTC+7)</span>
-                <span className="ags-time-value text-white"><LiveTime /></span>
-              </div>
-            </div>
-          </AnimatedElement>
-
-          {/* ② Status mini-card */}
-          <AnimatedElement className="ags-wrap-status" delay={0.2} initialX={40} initialY={0} exitX={40} exitY={0}>
-            <div className="ags-cell w-full h-full ags-cell-status">
-              <div className="flex items-start justify-between w-full">
-                <span className="text-[0.65rem] uppercase tracking-widest font-bold text-muted-foreground">
-                  Status
-                </span>
-              </div>
-              <div className="mt-4">
-                <h3 className="text-xl font-bold text-foreground">
-                  Open to Work
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Ready for freelance & full-time opportunities.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-5">
-                {[
-                  "Frontend",
-                  "Fullstack",
-                  "UI/UX Designer",
-                  "Business Analyst",
-                  "IT PM",
-                ].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wider rounded-full border border-indigo-500/20 bg-indigo-500/10 text-indigo-500"
-                  >
-                    {tag}
+            <div className="ags-roles-block">
+              <span className="ags-micro-label">Focus Areas</span>
+              <div className="ags-roles-list">
+                {FOCUS_ROLES.map((role) => (
+                  <span key={role} className="ags-role-chip">
+                    {role}
                   </span>
                 ))}
               </div>
             </div>
-          </AnimatedElement>
 
-          {/* ③ GitHub Contributions */}
-          <AnimatedElement className="ags-wrap-github" delay={0.4} initialX={40} initialY={0} exitX={40} exitY={0}>
-            <div className="ags-cell w-full h-full ags-cell-github">
-              <div className="ags-cell-header mb-4">
-                <span className="ags-cell-label">
-                  <Github className="w-4 h-4" />
+            <Link href="/contact" className="ags-cta-btn">
+              <span>Start a conversation</span>
+              <span className="ags-cta-arrow">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </Link>
+          </motion.div>
+
+          {/* ③ GitHub Activity (Bottom-Left · 7 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.18, ease: EASE_OUT }}
+            className="ags-card ags-card-light ags-span-7"
+          >
+            <div className="ags-card-header">
+              <div className="ags-github-heading">
+                <span className="ags-label">
+                  <Github className="w-3.5 h-3.5" />
                   GitHub Activity
                 </span>
-                <a
-                  href="https://github.com/Josua052"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ags-cell-link"
-                >
-                  View profile <ArrowUpRight className="w-3 h-3" />
-                </a>
+                <span className="ags-handle-pill">@Josua052</span>
               </div>
-              <div className="ags-github-chart-wrap">
-                <img
-                  src="https://ghchart.rshah.org/6366f1/Josua052"
-                  alt="GitHub contribution chart"
-                  className="ags-github-img"
-                  loading="lazy"
-                  decoding="async"
-                  width={800}
-                  height={120}
-                />
-              </div>
+              <a
+                href="https://github.com/Josua052"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ags-action-link"
+              >
+                View profile
+                <ArrowUpRight className="w-3.5 h-3.5 ags-link-arrow" />
+              </a>
             </div>
-          </AnimatedElement>
 
-          {/* ④ Tech Stack */}
-          <AnimatedElement className="ags-wrap-tech" delay={0.6} initialY={40} exitY={40}>
-            <div className="ags-cell w-full h-full ags-cell-tech">
-              <div className="ags-cell-header mb-4">
-                <span className="ags-cell-label">
-                  <Atom className="w-4 h-4" />
-                  Tech Stack
-                </span>
-                <span className="text-[0.65rem] font-semibold text-muted-foreground/50">
-                  {TECH_STACK.length} technologies
-                </span>
-              </div>
-              <TechStackMarquee />
+            <div className="ags-github-chart-wrap">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://ghchart.rshah.org/6366f1/Josua052"
+                alt="GitHub contribution chart"
+                className="ags-github-img"
+                loading="lazy"
+                decoding="async"
+                width={800}
+                height={120}
+              />
             </div>
-          </AnimatedElement>
+
+            <div className="ags-github-footer">
+              <span className="ags-github-note">
+                Rolling 12-month contributions
+              </span>
+              <div className="ags-legend" aria-hidden>
+                <span>Less</span>
+                <div className="ags-legend-dots">
+                  {CONTRIBUTION_SCALE.map((bg) => (
+                    <span
+                      key={bg}
+                      className="ags-legend-cell"
+                      style={{ background: bg }}
+                    />
+                  ))}
+                </div>
+                <span>More</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* ④ Core Tech Stack & Tools (Bottom-Right · 5 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.24, ease: EASE_OUT }}
+            className="ags-card ags-card-light ags-span-5"
+          >
+            <div className="ags-card-header">
+              <span className="ags-label">
+                <Layers className="w-3.5 h-3.5" />
+                Tech Stack &amp; Tools
+              </span>
+              <span className="ags-count-badge">
+                {String(TECH_STACK.length).padStart(2, "0")} Tools
+              </span>
+            </div>
+
+            <div className="ags-tech-grid">
+              {TECH_STACK.map((tech) => (
+                <div
+                  key={tech.name}
+                  className="ags-tech-tile"
+                  style={{ "--brand": tech.color } as CSSProperties}
+                >
+                  <span className="ags-tech-icon">{tech.icon}</span>
+                  <span className="ags-tech-name">{tech.name}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
 
@@ -223,11 +275,10 @@ export default function AtGlanceSection() {
         .ags-section {
           position: relative;
           background: var(--background);
-          padding: 5rem 1.5rem 6rem;
+          padding: 5.5rem 1.5rem 6.5rem;
           overflow: hidden;
         }
 
-        /* Dot-grid background */
         .ags-dotgrid {
           position: absolute;
           inset: 0;
@@ -247,291 +298,463 @@ export default function AtGlanceSection() {
           gap: 3rem;
         }
 
-        /* ── Heading ── */
-        .ags-heading-wrap { display: flex; flex-direction: column; gap: 1.25rem; }
+        /* ── Editorial Heading (preserved) ── */
+        .ags-heading-wrap {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+        }
         .ags-eyebrow {
-          font-size: 0.7rem; font-weight: 700;
-          letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+          font-size: 0.7rem;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--muted);
         }
         .ags-heading-row {
-          display: flex; align-items: flex-end;
-          justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 2rem;
+          flex-wrap: wrap;
         }
         .ags-heading {
           font-family: var(--font-montserrat), Georgia, serif;
           font-size: clamp(2rem, 5vw, 4.5rem);
-          font-weight: 800; letter-spacing: -0.035em;
-          line-height: 0.95; color: var(--foreground); margin: 0;
+          font-weight: 800;
+          letter-spacing: -0.035em;
+          line-height: 0.95;
+          color: var(--foreground);
+          margin: 0;
         }
         .ags-heading-outline {
           -webkit-text-stroke: 1.5px var(--foreground);
           color: transparent;
         }
         .ags-heading-sub {
-          max-width: 340px; font-size: 0.875rem;
-          line-height: 1.75; color: var(--muted);
-        }
-        @media (max-width: 768px) {
-          .ags-heading-sub { font-size: 0.8rem; }
+          max-width: 340px;
+          font-size: 0.875rem;
+          line-height: 1.75;
+          color: var(--muted);
         }
 
         /* ── Bento Grid ── */
         .ags-bento {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-          grid-template-rows: auto auto auto;
+          grid-template-columns: repeat(12, minmax(0, 1fr));
           gap: 1.25rem;
         }
 
-        /* Core Cell Styling */
-        .ags-cell {
-          background: var(--background);
-          border: 1px solid var(--border);
-          border-radius: 20px;
-          padding: 1.5rem;
+        .ags-span-7 { grid-column: span 7; }
+        .ags-span-5 { grid-column: span 5; }
+
+        /* ── Cards ── */
+        .ags-card {
+          position: relative;
+          border-radius: 22px;
+          padding: 1.65rem 1.85rem;
           display: flex;
           flex-direction: column;
-          position: relative;
+          justify-content: space-between;
+          gap: 1.25rem;
+          min-width: 0;
           overflow: hidden;
-          box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-          min-width: 0;
         }
 
-        /* Placements */
-        .ags-wrap-globe {
-          grid-column: 1 / 2;
-          grid-row: 1 / 3;
-          min-width: 0;
-        }
-        .ags-cell-globe {
-          background: #020617; /* Dark background for globe */
-          border-color: rgba(255,255,255,0.1);
-        }
-        
-        .ags-wrap-status {
-          grid-column: 2 / 3;
-          grid-row: 1 / 2;
-          min-width: 0;
-        }
-        
-        .ags-wrap-github {
-          grid-column: 2 / 3;
-          grid-row: 2 / 3;
-          min-width: 0;
+        .ags-card-light {
+          background: linear-gradient(
+            180deg,
+            var(--background) 0%,
+            color-mix(in srgb, var(--secondary) 55%, var(--background)) 100%
+          );
+          border: 1px solid var(--border);
+          box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.04),
+            0 12px 30px -14px rgba(15, 23, 42, 0.09),
+            inset 0 1px 0 color-mix(in srgb, #ffffff 70%, transparent);
         }
 
-        .ags-wrap-tech {
-          grid-column: 1 / 3;
-          grid-row: 3 / 4;
-          min-width: 0;
+        .dark .ags-card-light {
+          box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.3),
+            0 16px 36px -14px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
-        /* ── Common UI Elements ── */
-        .ags-cell-header {
+        .ags-card-dark {
+          background: linear-gradient(180deg, #070d1c 0%, #030712 100%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: #f8fafc;
+          box-shadow:
+            0 16px 40px -16px rgba(2, 6, 23, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+
+        /* ── Headers & Labels ── */
+        .ags-card-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 0.75rem;
           width: 100%;
         }
 
-        .ags-cell-label {
-          display: flex;
+        .ags-label {
+          display: inline-flex;
           align-items: center;
-          gap: 0.5rem;
-          font-size: 0.75rem;
+          gap: 0.45rem;
+          font-size: 0.7rem;
           font-weight: 700;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
           color: var(--muted);
         }
 
-        .ags-cell-link {
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-          font-size: 0.7rem;
-          font-weight: 600;
-          color: var(--muted);
-          text-decoration: none;
+        .ags-label-dark {
+          color: rgba(248, 250, 252, 0.72);
         }
 
-        .ags-cell-badge {
+        .ags-micro-label {
+          display: block;
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--muted);
+          margin-bottom: 0.7rem;
+        }
+
+        .ags-count-badge {
+          font-size: 0.68rem;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--muted);
+          padding: 0.2rem 0.55rem;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--foreground) 4%, transparent);
+          border: 1px solid var(--border);
+        }
+
+        /* ── ① Location Card ── */
+        .ags-coords-badge {
+          font-size: 0.68rem;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.04em;
+          color: rgba(248, 250, 252, 0.6);
+        }
+
+        .ags-globe-stage {
+          position: relative;
+          flex: 1;
+          min-height: 270px;
+          height: 290px;
+          border-radius: 15px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          background: radial-gradient(
+            circle at 50% 50%,
+            rgba(30, 58, 138, 0.16) 0%,
+            #040814 70%
+          );
+          box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .ags-telemetry-bar {
           display: flex;
           align-items: center;
-          gap: 0.35rem;
-          font-size: 0.62rem;
+          justify-content: space-between;
+          gap: 0.75rem;
+          padding: 0.7rem 0.95rem;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.045);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          font-size: 0.72rem;
+        }
+
+        .ags-telemetry-tz {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          color: rgba(248, 250, 252, 0.75);
+          font-weight: 600;
+        }
+
+        .ags-telemetry-time {
+          font-size: 0.84rem;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.05em;
+          color: #ffffff;
+        }
+
+        /* ── ② Status Card ── */
+        .ags-status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.22rem 0.65rem;
+          border-radius: 999px;
+          font-size: 0.66rem;
           font-weight: 700;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          padding: 0.25rem 0.6rem;
-          border-radius: 999px;
-        }
-        .ags-badge-green {
-          background: rgba(34,197,94,0.1);
-          color: #22c55e;
-          border: 1px solid rgba(34,197,94,0.25);
+          color: #16a34a;
+          background: rgba(34, 197, 94, 0.1);
+          border: 1px solid rgba(34, 197, 94, 0.25);
         }
 
-        /* ── Globe Elements ── */
-        .ags-globe-wrap {
-          position: relative;
-          border-radius: 12px;
-          overflow: hidden;
-          flex: 1;
-          min-height: 250px; /* Reduced globe size */
-          max-height: 300px;
-        }
-        .ags-globe-overlay {
-          position: absolute;
-          bottom: 10px; left: 10px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 12px;
-          border-radius: 999px;
-          background: rgba(2,6,23,0.75);
-          border: 1px solid rgba(255,255,255,0.15);
-          backdrop-filter: blur(8px);
-          pointer-events: none;
-        }
-        .ags-globe-hint {
-          position: absolute;
-          bottom: 15px; right: 10px;
-          font-size: 0.6rem;
-          letter-spacing: 0.08em;
-          pointer-events: none;
-        }
-
-        .ags-time-row {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          padding: 0.6rem 0.75rem;
-          border-radius: 10px;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          margin-top: 1rem;
-        }
-        .ags-time-label {
-          font-size: 0.68rem;
-          font-weight: 600;
-          flex: 1;
-        }
-        .ags-time-value {
-          font-size: 0.8rem;
-          font-weight: 700;
-          font-variant-numeric: tabular-nums;
-          letter-spacing: 0.04em;
-        }
-
-        /* ── Status Open To Work ── */
-        .ags-status-icon {
-          width: 44px; height: 44px;
-          border-radius: 12px;
-          background: rgba(99,102,241,0.1);
-          border: 1px solid rgba(99,102,241,0.2);
-          display: flex; align-items: center; justify-content: center;
-        }
-
-        /* ── GitHub Chart ── */
-        .ags-github-chart-wrap {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: var(--secondary);
-          border-radius: 12px;
-          padding: 1rem;
-          overflow-x: auto;
-          border: 1px solid var(--border);
-        }
-        .ags-github-chart-wrap::-webkit-scrollbar { display: none; }
-        .ags-github-img {
-          width: 100%;
-          min-width: 400px;
-        }
-
-        /* ── Animations ── */
-        .ags-pulse-dot {
-          width: 8px; height: 8px;
+        .ags-status-dot {
+          width: 6px;
+          height: 6px;
           border-radius: 50%;
           background: #22c55e;
-          flex-shrink: 0;
-          animation: ags-pulse 2s infinite;
-        }
-        .ags-pulse {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: currentColor;
-          flex-shrink: 0;
-          animation: ags-pulse 2s infinite;
-        }
-        @keyframes ags-pulse {
-          0%,100% { box-shadow: 0 0 0 2px rgba(34,197,94,0.4); }
-          50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0.1); }
         }
 
-        /* ── Tech Stack ── */
-        .ags-marquee-wrap {
+        .ags-status-body {
           display: flex;
           flex-direction: column;
-          gap: 0.8rem;
-          overflow: hidden;
-        }
-        .ags-marquee-mask {
-          overflow: hidden;
-          mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-          -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-        }
-        .ags-marquee-track {
-          display: flex;
-          gap: 0.8rem;
-          width: max-content;
-        }
-        .ags-fwd { animation: ags-scroll-fwd 35s linear infinite; }
-        .ags-rev { animation: ags-scroll-rev 35s linear infinite; }
-        @keyframes ags-scroll-fwd {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-33.333%); }
-        }
-        @keyframes ags-scroll-rev {
-          from { transform: translateX(-33.333%); }
-          to   { transform: translateX(0); }
+          gap: 0.4rem;
         }
 
-        /* Tech Pill */
-        .ags-pill {
+        .ags-status-title {
+          font-family: var(--font-montserrat), Georgia, serif;
+          font-size: clamp(1.55rem, 2.3vw, 2rem);
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          line-height: 1.1;
+          color: var(--foreground);
+          margin: 0;
+        }
+
+        .ags-status-desc {
+          font-size: 0.875rem;
+          line-height: 1.6;
+          color: var(--muted);
+          margin: 0;
+        }
+
+        .ags-roles-block {
+          padding-top: 1.15rem;
+          border-top: 1px solid var(--border);
+        }
+
+        .ags-roles-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+
+        .ags-role-chip {
+          padding: 0.38rem 0.82rem;
+          border-radius: 999px;
+          font-size: 0.72rem;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          color: var(--foreground);
+          background: var(--background);
+          border: 1px solid var(--border);
+        }
+
+        .ags-cta-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          padding: 0.85rem 1.15rem;
+          border-radius: 14px;
+          background: var(--foreground);
+          color: var(--background);
+          font-size: 0.82rem;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          text-decoration: none;
+          transition: opacity 0.2s ease;
+        }
+
+        .ags-cta-btn:hover {
+          opacity: 0.9;
+        }
+
+        .ags-cta-arrow {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 26px;
+          height: 26px;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--background) 14%, transparent);
+          transition: transform 0.2s ease;
+        }
+
+        .ags-cta-btn:hover .ags-cta-arrow {
+          transform: translate(2px, -2px);
+        }
+
+        /* ── ③ GitHub Card ── */
+        .ags-github-heading {
           display: flex;
           align-items: center;
-          gap: 0.6rem;
-          padding: 0.5rem 1rem 0.5rem 0.75rem;
+          gap: 0.55rem;
+          flex-wrap: wrap;
+        }
+
+        .ags-handle-pill {
+          font-size: 0.68rem;
+          font-weight: 600;
+          color: var(--muted);
+          padding: 0.18rem 0.55rem;
           border-radius: 999px;
+          background: var(--secondary);
           border: 1px solid var(--border);
-          background: var(--background);
-          white-space: nowrap;
-          cursor: default;
-          user-select: none;
         }
-        .ags-pill-icon {
-          display: flex; align-items: center; justify-content: center;
-          flex-shrink: 0;
-        }
-        .ags-pill-label {
-          font-size: 0.8rem;
+
+        .ags-action-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          font-size: 0.75rem;
           font-weight: 600;
           color: var(--foreground);
-          letter-spacing: 0.02em;
+          text-decoration: none;
+          transition: opacity 0.2s ease;
+        }
+
+        .ags-action-link:hover {
+          opacity: 0.72;
+        }
+
+        .ags-action-link:hover .ags-link-arrow {
+          transform: translate(2px, -2px);
+        }
+
+        .ags-link-arrow {
+          transition: transform 0.2s ease;
+        }
+
+        .ags-github-chart-wrap {
+          display: flex;
+          align-items: center;
+          background: var(--background);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: 1.15rem 1.25rem;
+          overflow-x: auto;
+        }
+
+        .ags-github-chart-wrap::-webkit-scrollbar {
+          display: none;
+        }
+
+        .ags-github-img {
+          width: 100%;
+          min-width: 460px;
+          height: auto;
+          display: block;
+        }
+
+        .ags-github-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+          font-size: 0.7rem;
+          color: var(--muted);
+        }
+
+        .ags-github-note {
+          font-weight: 500;
+        }
+
+        .ags-legend {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-size: 0.68rem;
+        }
+
+        .ags-legend-dots {
+          display: inline-flex;
+          gap: 3px;
+        }
+
+        .ags-legend-cell {
+          width: 9px;
+          height: 9px;
+          border-radius: 2px;
+        }
+
+        /* ── ④ Tech Stack Card ── */
+        .ags-tech-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.55rem;
+          flex: 1;
+          align-content: center;
+        }
+
+        .ags-tech-tile {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          padding: 0.58rem 0.78rem;
+          border-radius: 12px;
+          border: 1px solid var(--border);
+          background: var(--background);
+          transition: border-color 0.2s ease;
+        }
+
+        .ags-tech-tile:hover {
+          border-color: color-mix(in srgb, var(--brand) 42%, var(--border));
+        }
+
+        .ags-tech-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          border-radius: 8px;
+          color: var(--brand);
+          background: color-mix(in srgb, var(--brand) 12%, transparent);
+          flex-shrink: 0;
+        }
+
+        .ags-tech-name {
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: var(--foreground);
+          letter-spacing: 0.01em;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         /* ── Responsive ── */
-        @media (max-width: 900px) {
-          .ags-bento {
-            grid-template-columns: minmax(0, 1fr);
+        @media (max-width: 1024px) {
+          .ags-span-7,
+          .ags-span-5 {
+            grid-column: span 12;
           }
-          .ags-wrap-globe  { grid-column: 1; grid-row: 1; }
-          .ags-wrap-status { grid-column: 1; grid-row: 2; }
-          .ags-wrap-github { grid-column: 1; grid-row: 3; }
-          .ags-wrap-tech   { grid-column: 1; grid-row: 4; }
+        }
+
+        @media (max-width: 768px) {
+          .ags-section {
+            padding: 4rem 1.25rem 5rem;
+          }
+          .ags-heading-sub {
+            font-size: 0.82rem;
+          }
+          .ags-card {
+            padding: 1.35rem 1.25rem;
+          }
+          .ags-globe-stage {
+            height: 250px;
+            min-height: 240px;
+          }
         }
       `}</style>
     </section>

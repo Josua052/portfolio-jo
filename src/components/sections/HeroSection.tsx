@@ -18,14 +18,21 @@ import LiveTime from "@/components/ui/LiveTime";
  * Path gambar cover pada bagian atas Hero.
  * Isi dengan path lokal di /public (misal "/images/dashboard/hero-cover.jpg") atau URL gambar.
  */
-const HERO_COVER_IMAGE = "/images/dashboard/hero-cover.jpg";
+const HERO_COVER_IMAGE = "/images/dashboard/cover-dashboard.png";
+/**
+ * Posisi fokus gambar cover (object-position).
+ * Makin besar % vertikal (misal "center 70%" – "center 85%") -> isi gambar makin naik ke atas.
+ */
+const HERO_COVER_POSITION = "center 48%";
 
 type HeroSectionProps = {
   coverImage?: string;
+  coverPosition?: string;
 };
 
 export default function HeroSection({
   coverImage = HERO_COVER_IMAGE,
+  coverPosition = HERO_COVER_POSITION,
 }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null);
@@ -83,6 +90,7 @@ export default function HeroSection({
               src={normalizedCover}
               alt=""
               className="hero-cover-img"
+              style={{ objectPosition: coverPosition }}
               loading="eager"
               decoding="async"
               onError={() => setFailedCoverSrc(normalizedCover)}
@@ -120,15 +128,6 @@ export default function HeroSection({
           className="w-full h-full flex justify-center items-end"
         >
           <motion.div className="w-full h-full flex justify-center items-end css-animate-slide-up relative">
-            {/* Background shape behind the character */}
-            <Image
-              src="/images/dashboard/bg-hero-pict.png"
-              alt="Background decoration"
-              width={800}
-              height={1000}
-              className="hero-character-bg-img"
-              priority
-            />
             {/* Main Character */}
             <Image
               src="/images/dashboard/me.png"
@@ -192,7 +191,7 @@ export default function HeroSection({
             </div>
 
             <Link
-              href="https://drive.google.com/file/d/1-hPatZG7Z5nBtNB8ryKW3V9PdFhSFeLE/preview"
+              href="https://drive.google.com/file/d/1LhxJS0AeaCnl6_QJ4KJQQQvCrdzDqZ_T/preview"
               target="_blank"
               className="hero-cta-button group"
             >
@@ -447,20 +446,6 @@ export default function HeroSection({
           display: flex;
           justify-content: center;
           align-items: flex-end;
-          pointer-events: none;
-        }
-
-        .hero-character-bg-img {
-          position: absolute;
-          width: 150%;
-          height: 150%;
-          top: 50%;
-          left: 50%;
-          object-fit: contain;
-          object-position: center;
-          transform: translate(calc(-50% + var(--mx) * 0.1), calc(-50% + var(--my) * 0.1));
-          transition: transform 0.2s ease-out;
-          z-index: 1;
           pointer-events: none;
         }
 
