@@ -1,349 +1,338 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
+import { useRef } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+
+const PRINCIPLES = [
+  {
+    index: "01",
+    title: "Courage to Experiment",
+    body: (
+      <>
+        Keberuntungan berpihak pada mereka yang berani. Inovasi sejati tidak
+        pernah lahir dari kenyamanan, melainkan dari keberanian mengambil risiko
+        dan eksperimen tanpa henti.
+      </>
+    ),
+  },
+  {
+    index: "02",
+    title: "Be Bold, Keep It Seamless",
+    body: (
+      <>
+        Seni tertinggi dalam{" "}
+        <strong className="ph-emphasis">digital experience</strong> adalah
+        ketika kompleksitas kode melebur sempurna menjadi pengalaman yang halus,
+        intuitif, dan tak terlihat.
+      </>
+    ),
+  },
+];
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const REVEAL_VIEWPORT = { once: true, amount: 0.2 } as const;
 
 export default function AboutQuotes() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
-  // Parallax subtle effect for background text
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const handleMove = (e: MouseEvent) => {
-      const { innerWidth, innerHeight } = window;
-      const x = (e.clientX / innerWidth - 0.5) * 30;
-      const y = (e.clientY / innerHeight - 0.5) * 30;
-      el.style.setProperty("--mx", `${x}px`);
-      el.style.setProperty("--my", `${y}px`);
-    };
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, []);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Opposing horizontal scroll parallax for the 3 monumental lines
+  const xTop = useTransform(scrollYProgress, [0, 1], [-28, 28]);
+  const xCenter = useTransform(scrollYProgress, [0, 1], [14, -14]);
+  const xBottom = useTransform(scrollYProgress, [0, 1], [28, -28]);
 
   return (
-    <section ref={containerRef} className="ph-section">
-      {/* Huge subtle background text */}
-      <div className="ph-bg-text-wrapper" aria-hidden>
-        <div className="ph-bg-text">BOLD</div>
-      </div>
+    <section ref={sectionRef} className="ph-section">
+      {/* Subtle precision dot texture */}
+      <div className="ph-grid-bg" aria-hidden />
 
       <div className="container-custom ph-inner">
-        {/* ── Creative Typographic Poster Layout ── */}
-        <div className="ph-poster">
-          {/* 1. FORTIS (Top Left) */}
-          <div className="ph-word-layer ph-word-left">FORTIS</div>
+        {/* ── 1. Swiss Meta Bar ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
+          className="ph-meta-bar"
+        >
+          <p className="ph-eyebrow">/ philosophy</p>
+          <p className="ph-translation">“Fortune favors the bold.”</p>
+        </motion.div>
 
-          {/* 2. Interwoven Quote Block (Right side overlapping) */}
-          <div className="ph-float-block ph-float-right">
-            <div className="ph-quote-line" />
-            <p className="ph-desc-text">
-              Keberuntungan berpihak pada mereka yang berani. Inovasi sejati
-              tidak pernah lahir dari kenyamanan, melainkan dari keberanian
-              mengambil risiko dan eksperimen tanpa henti.
-            </p>
-          </div>
+        {/* ── 2. Scroll-Driven Kinetic Statement ── */}
+        <blockquote
+          className="ph-kinetic-stage"
+          aria-label="Fortis Fortuna Adiuvat"
+        >
+          <motion.span
+            className="ph-line ph-line-left"
+            style={prefersReducedMotion ? undefined : { x: xTop }}
+          >
+            FORTIS
+          </motion.span>
 
-          {/* 3. Fortuna (Center, Italic, Identity Colors) */}
-          <div className="ph-word-layer ph-word-center" data-aos="zoom-in" data-aos-duration="1000">
-            <span className="ph-highlight-identity">Fortuna</span>
-          </div>
+          <motion.span
+            className="ph-line ph-line-center"
+            style={prefersReducedMotion ? undefined : { x: xCenter }}
+          >
+            Fortuna
+          </motion.span>
 
-          {/* 4. Interwoven Message Block (Left side overlapping) */}
-          <div className="ph-float-block ph-float-left">
-            <div className="ph-message-card">
-              <h3 className="ph-message-title">
-                <Sparkles size={18} className="text-indigo-500" />
-                Be Bold.
-              </h3>
-              <p className="ph-desc-text">
-                Seni tertinggi dalam{" "}
-                <span className="font-semibold text-foreground">
-                  digital experience
-                </span>{" "}
-                adalah ketika kompleksitas kode melebur sempurna menjadi
-                pengalaman yang halus, intuitif, dan tak terlihat.
-              </p>
-            </div>
-          </div>
+          <motion.span
+            className="ph-line ph-line-right"
+            style={prefersReducedMotion ? undefined : { x: xBottom }}
+          >
+            ADIUVAT
+          </motion.span>
+        </blockquote>
 
-          {/* 5. ADIUVAT (Bottom Right) */}
-          <div className="ph-word-layer ph-word-right">ADIUVAT</div>
+        {/* ── 3. Swiss Editorial Two-Column Manifesto ── */}
+        <div className="ph-principles-grid">
+          {PRINCIPLES.map((item, idx) => (
+            <motion.article
+              key={item.index}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={{
+                duration: 0.55,
+                delay: idx * 0.1,
+                ease: EASE_OUT,
+              }}
+              className="ph-principle"
+            >
+              <span className="ph-index">{item.index}</span>
+              <div className="ph-principle-body">
+                <h3 className="ph-principle-title">{item.title}</h3>
+                <p className="ph-principle-text">{item.body}</p>
+              </div>
+            </motion.article>
+          ))}
         </div>
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap');
-
-        /* ── Section Base ── */
+        /* ── Theme-Adaptive Statement Band ── */
         .ph-section {
           position: relative;
           background: var(--background);
-          padding: 6rem 1.5rem 10rem;
+          color: var(--foreground);
+          padding: 6.5rem 1.5rem;
           overflow: hidden;
         }
 
-        .ph-bg-text-wrapper {
+        .ph-grid-bg {
           position: absolute;
           inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          background-image: radial-gradient(
+            circle,
+            var(--border) 1px,
+            transparent 1px
+          );
+          background-size: 30px 30px;
+          opacity: 0.45;
           pointer-events: none;
-          z-index: 0;
-          transform: translate(calc(var(--mx) * -0.6), calc(var(--my) * -0.6));
-          transition: transform 0.2s ease-out;
-        }
-
-        .ph-bg-text {
-          font-family: var(--font-montserrat), sans-serif;
-          font-size: clamp(8rem, 30vw, 40rem);
-          font-weight: 900;
-          line-height: 1;
-          letter-spacing: -0.05em;
-          color: var(--foreground);
-          opacity: 0.015;
-          user-select: none;
+          mask-image: radial-gradient(
+            ellipse 75% 75% at 50% 50%,
+            black 30%,
+            transparent 100%
+          );
+          -webkit-mask-image: radial-gradient(
+            ellipse 75% 75% at 50% 50%,
+            black 30%,
+            transparent 100%
+          );
         }
 
         .ph-inner {
           position: relative;
-          z-index: 2;
+          z-index: 1;
           display: flex;
           flex-direction: column;
-          gap: 6rem;
-          max-width: 1200px;
-          margin: 0 auto;
+          gap: 4rem;
         }
 
-        /* ── Heading Concept ── */
-        .ph-head {
+        /* ── 1. Meta Bar ── */
+        .ph-meta-bar {
           display: flex;
-          flex-direction: column;
-          gap: 1.25rem;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+          padding-bottom: 1.25rem;
+          border-bottom: 1px solid var(--border);
         }
-        
+
         .ph-eyebrow {
-          font-size: 0.75rem;
+          font-size: 0.7rem;
           font-weight: 700;
-          letter-spacing: 0.2em;
+          letter-spacing: 0.16em;
           text-transform: uppercase;
           color: var(--muted);
           margin: 0;
         }
 
-        .ph-head-row {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 2rem;
-          flex-wrap: wrap;
-        }
-
-        .ph-title {
-          font-family: var(--font-montserrat), Georgia, serif;
-          font-size: clamp(3rem, 6vw, 4.5rem);
-          font-weight: 800;
-          letter-spacing: -0.035em;
-          line-height: 0.95;
-          color: var(--foreground);
-          margin: 0;
-          text-transform: capitalize;
-        }
-
-        .ph-title-outline {
-          -webkit-text-stroke: 1.5px var(--foreground);
-          color: transparent;
-        }
-
-        .ph-subtitle {
-          max-width: 340px;
-          font-size: 0.95rem;
-          line-height: 1.6;
+        .ph-translation {
+          font-family: Georgia, "Times New Roman", serif;
+          font-style: italic;
+          font-size: 0.9rem;
           color: var(--muted);
           margin: 0;
         }
-        @media (max-width: 768px) {
-          .ph-subtitle { font-size: 0.85rem; }
-        }
 
-        /* ── Typographic Poster Layout ── */
-        .ph-poster {
+        /* ── 2. Kinetic Typography Stage ── */
+        .ph-kinetic-stage {
+          margin: 0;
+          padding: 1rem 0;
           display: flex;
           flex-direction: column;
-          position: relative;
-          width: 100%;
-          padding: 2rem 0;
-        }
-
-        .ph-word-layer {
-          line-height: 0.85;
-          margin: 0;
-          pointer-events: none;
+          gap: 0.05em;
           user-select: none;
         }
 
-        /* Left aligned massive text */
-        .ph-word-left {
+        .ph-line {
+          display: block;
+          will-change: transform;
+        }
+
+        .ph-line-left {
           font-family: var(--font-montserrat), sans-serif;
-          font-size: clamp(2.5rem, 11vw, 10rem);
-          font-weight: 900;
-          letter-spacing: -0.04em;
-          -webkit-text-stroke: 1.5px var(--foreground);
-          color: transparent;
+          font-size: clamp(3rem, 9.5vw, 8.25rem);
+          font-weight: 800;
+          letter-spacing: -0.045em;
+          line-height: 0.92;
+          color: var(--foreground);
           text-align: left;
         }
 
-        /* Center aligned italic text */
-        .ph-word-center {
-          font-family: 'Caveat', cursive;
-          font-size: clamp(3.5rem, 15vw, 14rem);
-          font-weight: 600;
-          text-align: center;
-          margin-top: -2rem; /* Overlaps with the blocks */
-          position: relative;
-          z-index: 1;
-        }
-
-        /* Right aligned massive text */
-        .ph-word-right {
-          font-family: var(--font-montserrat), sans-serif;
-          font-size: clamp(2.5rem, 11vw, 10rem);
-          font-weight: 900;
-          letter-spacing: -0.04em;
-          -webkit-text-stroke: 1.5px var(--foreground);
-          color: transparent;
-          text-align: right;
-          margin-top: -2rem;
-        }
-
-        /* Identity Gradient Shimmer & Write Animation */
-        .ph-highlight-identity {
-          background: linear-gradient(110deg, #6366f1 20%, #38bdf8 40%, #38bdf8 60%, #4f46e5 80%);
-          background-size: 200% auto;
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          color: transparent;
-          display: inline-block;
-          padding-right: 2rem; /* Prevent italic cutoff */
-          
-          /* Mask for writing effect */
-          -webkit-mask-image: linear-gradient(to right, black 50%, transparent 50%);
-          -webkit-mask-size: 200% 100%;
-          -webkit-mask-position: 100% 0;
-        }
-
-        [data-aos].aos-animate .ph-highlight-identity,
-        .aos-animate .ph-highlight-identity {
-          animation: write-erase-text 10s ease-in-out infinite, shimmer-identity 5s linear infinite;
-        }
-
-        @keyframes write-erase-text {
-          0%, 5% { -webkit-mask-position: 100% 0; }
-          20%, 80% { -webkit-mask-position: 0 0; }
-          95%, 100% { -webkit-mask-position: 100% 0; }
-        }
-
-        @keyframes shimmer-identity {
-          to { background-position: 200% center; }
-        }
-
-        /* ── Interwoven Blocks ── */
-        .ph-float-block {
-          position: relative;
-          z-index: 10;
-          max-width: 400px;
-        }
-
-        .ph-float-right {
-          align-self: flex-end;
-          margin-top: -4rem;
-          margin-right: 5%;
-          padding-left: 1.5rem;
-        }
-
-        .ph-quote-line {
-          position: absolute;
-          left: 0;
-          top: 0;
-          bottom: 0;
-          width: 2px;
-          background: linear-gradient(to bottom, #6366f1, transparent);
-        }
-
-        .ph-float-left {
-          align-self: flex-start;
-          margin-top: -3rem;
-          margin-left: 5%;
-        }
-
-        /* Typography inside blocks */
-        .ph-quote-text {
-          font-family: Georgia, serif;
-          font-size: 1.6rem;
+        .ph-line-center {
+          font-family: Georgia, "Times New Roman", serif;
           font-style: italic;
-          font-weight: 600;
-          color: var(--foreground);
-          margin: 0 0 0.75rem 0;
+          font-weight: 400;
+          font-size: clamp(3.4rem, 10.5vw, 9rem);
+          letter-spacing: -0.02em;
+          line-height: 0.96;
+          color: var(--muted);
+          text-align: center;
         }
 
-        .ph-desc-text {
-          font-size: 0.95rem;
-          line-height: 1.8;
+        .ph-line-right {
+          font-family: var(--font-montserrat), sans-serif;
+          font-size: clamp(3rem, 9.5vw, 8.25rem);
+          font-weight: 800;
+          letter-spacing: -0.045em;
+          line-height: 0.92;
+          color: var(--foreground);
+          text-align: right;
+        }
+
+        /* ── 3. Swiss Two-Column Editorial Grid ── */
+        .ph-principles-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          border-top: 1px solid var(--border);
+          padding-top: 2.5rem;
+          gap: 0;
+        }
+
+        .ph-principle {
+          display: grid;
+          grid-template-columns: 3rem minmax(0, 1fr);
+          gap: 1.15rem;
+          align-items: baseline;
+          padding-right: 2.5rem;
+        }
+
+        .ph-principle + .ph-principle {
+          padding-left: 2.5rem;
+          padding-right: 0;
+          border-left: 1px solid var(--border);
+        }
+
+        .ph-index {
+          font-family: var(--font-montserrat), sans-serif;
+          font-size: 0.76rem;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.1em;
           color: var(--muted);
+        }
+
+        .ph-principle-body {
+          display: flex;
+          flex-direction: column;
+          gap: 0.6rem;
+        }
+
+        .ph-principle-title {
+          font-family: var(--font-montserrat), Georgia, serif;
+          font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          line-height: 1.25;
+          color: var(--foreground);
           margin: 0;
         }
 
-        /* Refined Message Card */
-        .ph-message-card {
-          padding: 1.5rem 2rem;
-          background: color-mix(in srgb, var(--background) 60%, transparent);
-          backdrop-filter: blur(12px);
-          border-radius: 20px;
-          border: 1px solid color-mix(in srgb, var(--foreground) 5%, transparent);
-          box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05);
+        .ph-principle-text {
+          font-size: 0.92rem;
+          line-height: 1.8;
+          color: var(--muted);
+          max-width: 48ch;
+          margin: 0;
         }
 
-        .ph-message-title {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-size: 1.1rem;
-          font-weight: 800;
+        .ph-emphasis {
+          font-weight: 600;
           color: var(--foreground);
-          margin: 0 0 0.5rem 0;
         }
 
-        /* ── Responsive Adjustments ── */
-        @media (max-width: 768px) {
-          .ph-poster {
-            padding: 1rem 0;
-            gap: 2rem;
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+          .ph-section {
+            padding: 4.75rem 1.25rem;
           }
-          .ph-word-center {
-            margin-top: 0;
-            text-align: left;
+
+          .ph-inner {
+            gap: 2.75rem;
           }
-          .ph-word-right {
-            margin-top: 0;
-            text-align: left;
+
+          .ph-principles-grid {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 2rem;
           }
-          .ph-float-right, .ph-float-left {
-            align-self: flex-start;
-            margin: 0;
-            margin-left: 1rem;
-            max-width: 90%;
+
+          .ph-principle {
+            padding: 0 0 1.75rem 0;
           }
-          .ph-float-right {
-            margin-top: 1rem;
-            margin-bottom: 2rem;
+
+          .ph-principle + .ph-principle {
+            padding: 1.75rem 0 0 0;
+            border-left: none;
+            border-top: 1px solid var(--border);
           }
-          .ph-message-card {
-            padding: 1.25rem 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+          .ph-principle {
+            grid-template-columns: 2.1rem minmax(0, 1fr);
+            gap: 0.75rem;
           }
-          .ph-desc-text { font-size: 0.85rem; }
-          .ph-quote-text { font-size: 1.25rem; }
+
+          .ph-principle-text {
+            font-size: 0.86rem;
+            line-height: 1.75;
+          }
         }
       `}</style>
     </section>
