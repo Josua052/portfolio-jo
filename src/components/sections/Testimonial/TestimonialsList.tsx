@@ -67,9 +67,6 @@ function Avatar({ name, index }: { name: string; index: number }) {
   );
 }
 
-// ── Vertical offset classes cycling per card (creates masonry feel) ───────────
-const OFFSETS = ["tk-slot--flat", "tk-slot--mid", "tk-slot--tall"] as const;
-
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default async function TestimonialsTicker() {
@@ -113,9 +110,28 @@ export default async function TestimonialsTicker() {
             return (
               <div className="tk-slot" key={`${item.id}-${i}`}>
                 <div className="tk-card">
-                  {/* Custom golden quote mark */}
+                  {/* Editorial stylized quote mark */}
                   <div className="tk-quote-mark" aria-hidden="true">
-                    <span>/</span><span>/</span>
+                    <svg
+                      width="26"
+                      height="20"
+                      viewBox="0 0 32 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="tk-quote-svg"
+                    >
+                      <path
+                        d="M12.6 0.5C6.1 2.7 1.8 7.8 1.8 14.4C1.8 19.6 4.9 23.2 9.1 23.2C12.7 23.2 15.2 20.5 15.2 17.1C15.2 13.9 12.9 11.6 9.8 11.6C8.8 11.6 7.9 11.9 7.3 12.2C7.8 8.3 10.2 5.2 14.1 3.4L12.6 0.5Z"
+                        fill="currentColor"
+                        fillOpacity="0.88"
+                      />
+                      <path
+                        d="M28.4 0.5C21.9 2.7 17.6 7.8 17.6 14.4C17.6 19.6 20.7 23.2 24.9 23.2C28.5 23.2 31 20.5 31 17.1C31 13.9 28.7 11.6 25.6 11.6C24.6 11.6 23.7 11.9 23.1 12.2C23.6 8.3 26 5.2 29.9 3.4L28.4 0.5Z"
+                        fill="currentColor"
+                        fillOpacity="0.38"
+                      />
+                    </svg>
+                    <span className="tk-quote-accent" />
                   </div>
 
                   {/* Testimonial body */}
@@ -174,7 +190,13 @@ export default async function TestimonialsTicker() {
           to   { transform: translateY(-33.33333%); }
         }
 
-        .tk-track:hover {
+        @keyframes tk-scroll-x {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-33.333333%); }
+        }
+
+        .tk-track:hover,
+        .tk-track:active {
           animation-play-state: paused;
         }
 
@@ -208,16 +230,23 @@ export default async function TestimonialsTicker() {
         /* ── Quote mark ── */
         .tk-quote-mark {
           display: flex;
-          gap: 2px;
-          font-size: 1.5rem;
-          font-weight: 900;
-          font-style: italic;
-          line-height: 1;
-          margin-bottom: 0.5rem;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 0.25rem;
           color: var(--foreground);
         }
-        .tk-quote-mark span:nth-child(2) {
-          opacity: 0.5;
+        .tk-quote-svg {
+          flex-shrink: 0;
+          display: block;
+        }
+        .tk-quote-accent {
+          flex: 1;
+          height: 1px;
+          background: linear-gradient(
+            to right,
+            var(--border) 0%,
+            transparent 75%
+          );
         }
 
         /* ── Message ── */
@@ -297,6 +326,81 @@ export default async function TestimonialsTicker() {
 
         .tk-dot {
           opacity: 0.5;
+        }
+
+        /* ── Responsive: Horizontal Marquee Ticker ── */
+        @media (max-width: 900px) {
+          .tk-scene {
+            position: relative;
+            inset: auto;
+            width: 100%;
+            padding: 0.25rem 0 0.75rem;
+            mask-image: linear-gradient(
+              to right,
+              transparent,
+              black 6%,
+              black 94%,
+              transparent
+            );
+            -webkit-mask-image: linear-gradient(
+              to right,
+              transparent,
+              black 6%,
+              black 94%,
+              transparent
+            );
+          }
+
+          .tk-track {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 0;
+            width: max-content;
+            height: auto;
+            animation-name: tk-scroll-x;
+          }
+
+          .tk-slot {
+            width: clamp(275px, 78vw, 330px);
+            padding-right: 16px;
+            display: flex;
+            box-sizing: border-box;
+          }
+
+          .tk-card {
+            width: 100%;
+            height: auto;
+            padding: 1.3rem 1.4rem;
+            gap: 0.75rem;
+            opacity: 1;
+          }
+
+          .tk-quote-mark {
+            margin-bottom: 0.15rem;
+          }
+          .tk-quote-svg {
+            width: 22px;
+            height: 17px;
+          }
+
+          .tk-message {
+            font-size: 0.85rem;
+            line-height: 1.65;
+          }
+
+          .tk-divider {
+            margin: 0.25rem 0;
+          }
+
+          .tk-avatar {
+            width: 36px;
+            height: 36px;
+            font-size: 0.7rem;
+          }
+
+          .tk-name {
+            font-size: 0.88rem;
+          }
         }
       `}</style>
     </>

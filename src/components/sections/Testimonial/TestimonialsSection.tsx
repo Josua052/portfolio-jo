@@ -159,8 +159,8 @@ export default function TestimonialsSection() {
 
         @media (max-width: 900px) {
           .ts-grid {
-            grid-template-columns: 1fr;
-            gap: 3rem;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2.5rem;
           }
         }
 
@@ -261,10 +261,13 @@ export default function TestimonialsSection() {
         .ts-right {
           position: relative;
           min-height: 600px;
+          min-width: 0;
         }
         @media (max-width: 900px) {
           .ts-right {
-            min-height: 500px;
+            min-height: auto;
+            width: 100%;
+            overflow: hidden;
           }
         }
       `}</style>

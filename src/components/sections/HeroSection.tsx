@@ -36,10 +36,19 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(true);
 
   const normalizedCover = coverImage.trim();
   const hasCoverImage =
     Boolean(normalizedCover) && failedCoverSrc !== normalizedCover;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1025px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const { scrollY } = useScroll();
   const opacityScroll = useTransform(scrollY, [0, 600], [1, 0]);
@@ -80,10 +89,13 @@ export default function HeroSection({
       {/* ── Top Cover Banner ── */}
       <motion.div
         className="hero-cover"
-        style={{ opacity: opacityScroll }}
+        style={isDesktop ? { opacity: opacityScroll } : undefined}
         aria-hidden
       >
-        <motion.div className="hero-cover-media" style={{ y: yCoverScroll }}>
+        <motion.div
+          className="hero-cover-media"
+          style={isDesktop ? { y: yCoverScroll } : undefined}
+        >
           {hasCoverImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -105,7 +117,7 @@ export default function HeroSection({
       {/* ── Huge Background Name ── */}
       <div className="hero-bg-text-wrapper" aria-hidden>
         <motion.div
-          style={{ opacity: opacityScroll, y: yUpScroll }}
+          style={isDesktop ? { opacity: opacityScroll, y: yUpScroll } : undefined}
           className="flex flex-col items-center"
         >
           <motion.div className="flex flex-col items-center css-animate-fade-in">
@@ -117,14 +129,18 @@ export default function HeroSection({
         </motion.div>
       </div>
 
-      {/* ── Central Character (Anchored to the very bottom) ── */}
+      {/* ── Central Character (Anchored to the very bottom on desktop, cleanly framed on mobile) ── */}
       <div className="hero-character-anchor">
         <motion.div
-          style={{
-            opacity: opacityScroll,
-            scale: scaleDownScroll,
-            y: yDownScroll,
-          }}
+          style={
+            isDesktop
+              ? {
+                  opacity: opacityScroll,
+                  scale: scaleDownScroll,
+                  y: yDownScroll,
+                }
+              : undefined
+          }
           className="w-full h-full flex justify-center items-end"
         >
           <motion.div className="w-full h-full flex justify-center items-end css-animate-slide-up relative">
@@ -149,7 +165,7 @@ export default function HeroSection({
         {/* Left Side: About Panel */}
         <motion.div
           className="hero-panel-left"
-          style={{ opacity: opacityScroll, x: xLeftScroll }}
+          style={isDesktop ? { opacity: opacityScroll, x: xLeftScroll } : undefined}
         >
           <motion.div
             initial={{ opacity: 0, x: -40 }}
@@ -178,15 +194,15 @@ export default function HeroSection({
         {/* Right Side: Status & CTA */}
         <motion.div
           className="hero-panel-right"
-          style={{ opacity: opacityScroll, x: xRightScroll }}
+          style={isDesktop ? { opacity: opacityScroll, x: xRightScroll } : undefined}
         >
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-            className="flex flex-col items-end w-full"
+            className="hero-panel-right-inner"
           >
-            <div className="hero-status-pill mb-8">
+            <div className="hero-status-pill">
               <span className="status-dot status-dot-green" /> Open to work
             </div>
 
@@ -210,17 +226,8 @@ export default function HeroSection({
 
       {/* ── Bottom Floating Dock ── */}
       <motion.div
-        style={{
-          opacity: opacityScroll,
-          y: yDownScroll,
-          position: "absolute",
-          bottom: "4rem",
-          left: 0,
-          right: 0,
-          margin: "0 auto",
-          width: "max-content",
-          zIndex: 30,
-        }}
+        className="hero-dock-wrapper"
+        style={isDesktop ? { opacity: opacityScroll, y: yDownScroll } : undefined}
       >
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -542,6 +549,14 @@ export default function HeroSection({
         }
 
         /* ── Right: Status & CTA ── */
+        .hero-panel-right-inner {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2rem;
+          width: 100%;
+        }
+
         .hero-status-pill {
           display: inline-flex;
           align-items: center;
@@ -597,6 +612,16 @@ export default function HeroSection({
         }
 
         /* ── Bottom Dock ── */
+        .hero-dock-wrapper {
+          position: absolute;
+          bottom: 4rem;
+          left: 0;
+          right: 0;
+          margin: 0 auto;
+          width: max-content;
+          z-index: 30;
+        }
+
         .hero-bottom-dock {
           display: flex;
           align-items: center;
@@ -649,87 +674,228 @@ export default function HeroSection({
           transform: translateY(-3px) scale(1.1);
         }
 
-        /* ── Responsive ── */
+        /* ── Responsive (Clean Non-Overlapping Vertical Flow) ── */
         @media (max-width: 1024px) {
+          .hero-section {
+            min-height: auto;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-bottom: 5.5rem;
+          }
+
           .hero-cover {
-            height: clamp(260px, 46dvh, 420px);
+            height: clamp(205px, 33dvh, 290px);
           }
-          .hero-content-layer {
-            display: block; /* Disable flex to use strict absolute positioning */
-            padding: 0;
-            height: 100vh;
-            height: 100dvh;
+
+          .hero-bg-text-wrapper {
+            top: 0;
+            bottom: auto;
+            height: clamp(310px, 46dvh, 420px);
+            margin-top: 0;
+            padding-top: 3.5rem;
+            transform: none;
+          }
+
+          .hero-bg-text-outline {
+            opacity: 0.045;
+          }
+
+          .hero-character-anchor {
             position: relative;
+            bottom: auto;
+            left: auto;
+            transform: none;
+            margin-top: clamp(4.25rem, 11dvh, 7rem);
+            height: clamp(255px, 36dvh, 350px);
+            max-width: 320px;
+            z-index: 15;
           }
-          .hero-panel-right {
-            position: absolute;
-            top: 7rem; /* Under header */
-            left: 0; right: 0; margin: 0 auto;
-            width: 100%;
+
+          .hero-character-img {
+            transform: none;
+            max-width: 100%;
+            max-height: 100%;
+            filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.25));
+            mask-image: linear-gradient(
+              to bottom,
+              black 0%,
+              black 76%,
+              transparent 100%
+            );
+            -webkit-mask-image: linear-gradient(
+              to bottom,
+              black 0%,
+              black 76%,
+              transparent 100%
+            );
+          }
+
+          .hero-character-bottom-fade {
+            display: none;
+          }
+
+          .hero-content-layer {
+            position: relative;
+            height: auto;
+            margin-top: 0.5rem;
+            padding: 0 1.25rem;
             display: flex;
             flex-direction: column;
             align-items: center;
-            z-index: 30;
+            justify-content: flex-start;
+            gap: 0.9rem;
+            pointer-events: auto;
           }
+
+          .hero-panel-right {
+            order: 1;
+            position: relative;
+            top: auto;
+            margin-top: 0;
+            width: 100%;
+            align-items: center;
+            z-index: 25;
+          }
+
+          .hero-panel-right-inner {
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+          }
+
+          .hero-status-pill {
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.08);
+          }
+
           .hero-panel-left {
-            position: absolute;
-            bottom: 11rem; /* Safely above the dock */
-            left: 0; right: 0; margin: 0 auto;
-            width: 90%;
+            order: 2;
+            position: relative;
+            bottom: auto;
+            margin-top: 0;
+            width: 100%;
             max-width: 420px;
-            z-index: 30;
+            z-index: 25;
           }
-          .hero-character-anchor {
-            height: 75vh;
-            height: 75dvh;
-            z-index: 20;
-          }
+
           .hero-glass-panel {
-            padding: 1.75rem;
-            backdrop-filter: blur(16px);
+            padding: 1.15rem 1.35rem;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: color-mix(in srgb, var(--background) 82%, transparent);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.08);
+          }
+
+          .hero-dock-wrapper {
+            position: relative;
+            bottom: auto;
+            left: auto;
+            right: auto;
+            width: 100%;
+            padding: 0 1.25rem;
+            margin-top: 0.85rem;
+            display: flex;
+            justify-content: center;
+          }
+
+          .hero-bottom-dock {
+            width: 100%;
+            max-width: 420px;
+            justify-content: space-between;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: color-mix(in srgb, var(--background) 82%, transparent);
+            padding: 0.65rem 1.15rem;
+            gap: 0.65rem;
+            box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.08);
           }
         }
 
         @media (max-width: 640px) {
           .hero-cover {
-            height: clamp(230px, 42dvh, 340px);
+            height: clamp(185px, 30dvh, 240px);
           }
+
           .hero-bg-text {
-            font-size: clamp(4rem, 24vw, 8rem);
+            font-size: clamp(3.4rem, 21vw, 6rem);
           }
-          .hero-character-img {
-            max-width: 100%;
+
+          .hero-character-anchor {
+            margin-top: clamp(3.5rem, 9.5dvh, 5.25rem);
+            height: clamp(230px, 33dvh, 285px);
+            max-width: 260px;
           }
-          .hero-panel-left {
-            width: calc(100% - 2rem);
-            max-width: 340px; /* Match the dock width */
-            bottom: 10.5rem; /* Sit cleanly above the dock without overlap */
+
+          .hero-status-pill,
+          .hero-cta-button {
+            padding: 0.42rem 0.9rem;
+            font-size: 0.72rem;
           }
+
+          .status-dot {
+            width: 8px;
+            height: 8px;
+          }
+
           .hero-glass-panel {
-            padding: 1.15rem 1.25rem;
-            border-radius: 24px; /* Slightly less rounded on mobile */
+            padding: 1rem 1.15rem;
+            border-radius: 16px;
           }
+
           .hero-about-header {
-            margin-bottom: 0.75rem !important; /* Tighter spacing */
+            margin-bottom: 0.45rem !important;
           }
+
           .hero-label {
-            font-size: 0.65rem;
+            font-size: 0.6rem;
+            letter-spacing: 0.16em;
           }
+
           .hero-about-text {
-            font-size: 0.85rem;
-            line-height: 1.5;
+            font-size: 0.78rem;
+            line-height: 1.65;
           }
+
           .hero-bottom-dock {
-            flex-wrap: wrap;
-            justify-content: center;
-            border-radius: 24px;
-            padding: 1rem 1.5rem;
-            gap: 1rem;
-            width: calc(100% - 2rem);
-            max-width: 340px;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            border-radius: 16px;
+            padding: 0.55rem 0.9rem;
+            gap: 0.5rem;
           }
+
+          .dock-item {
+            font-size: 0.74rem;
+            gap: 0.35rem;
+            white-space: nowrap;
+          }
+
+          .dock-item svg {
+            width: 14px;
+            height: 14px;
+          }
+
           .dock-divider {
-            display: none;
+            display: block;
+            height: 16px;
+          }
+
+          .dock-socials {
+            gap: 0.2rem;
+          }
+
+          .dock-social-link {
+            width: 30px;
+            height: 30px;
+          }
+
+          .dock-social-link svg {
+            width: 15px;
+            height: 15px;
           }
         }
       `}</style>
