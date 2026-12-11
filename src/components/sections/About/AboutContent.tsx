@@ -32,6 +32,8 @@ type ReelChapter = {
   label: string;
   cue: string;
   photoId: string;
+  /** Posisi crop gambar background (object-position), misal "center 35%" atau "50% 65%". */
+  photoPosition: string;
   camera: { scale: number; x: number; y: number };
 };
 
@@ -42,6 +44,7 @@ const CHAPTERS: ReelChapter[] = [
     label: "Background",
     cue: "00:00",
     photoId: "1IkFybzJapMgsV8TG4sAcBuu_WGcgnwZM",
+    photoPosition: "center 50%",
     camera: { scale: 1.0, x: 0, y: 0 },
   },
   {
@@ -50,6 +53,7 @@ const CHAPTERS: ReelChapter[] = [
     label: "Expertise",
     cue: "00:06",
     photoId: "1XAGEC4_5Cv5793ZFgrtNb7Zj5QmCkocr",
+    photoPosition: "center 50%",
     camera: { scale: 1.05, x: -8, y: 4 },
   },
   {
@@ -58,6 +62,7 @@ const CHAPTERS: ReelChapter[] = [
     label: "Beyond",
     cue: "00:12",
     photoId: "1x8oRATWzzLXh6zeOBRtvHxFyj9pF4Bta",
+    photoPosition: "center 50%",
     camera: { scale: 1.02, x: 8, y: 2 },
   },
   {
@@ -66,6 +71,7 @@ const CHAPTERS: ReelChapter[] = [
     label: "Tech & Tools",
     cue: "00:18",
     photoId: "13aVvZ397mCf5V2G4SCeHLAS3RTcs4GIq",
+    photoPosition: "center 50%",
     camera: { scale: 1.06, x: -4, y: 6 },
   },
 ];
@@ -182,6 +188,7 @@ export function AboutContent() {
               src={gdriveProxyUrl(currentChapter.photoId)}
               alt=""
               className="about-broll-img"
+              style={{ objectPosition: currentChapter.photoPosition }}
               loading="eager"
             />
           </motion.div>
@@ -388,7 +395,7 @@ export function AboutContent() {
                         </p>
                         <p>
                           Beyond writing production-ready code, I bridge
-                          technical execution and business strategy—translating
+                          technical execution and business strategy translating
                           complex requirements into clear digital solutions that
                           deliver tangible outcomes.
                         </p>
