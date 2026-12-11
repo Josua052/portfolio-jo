@@ -6,6 +6,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PROJECTS, type Project } from "@/data/projects";
 import * as Icons from "lucide-react";
 import { MobileAppMockup } from "@/components/MobileAppMockup";
+import ProjectShowcaseCover, {
+  getProjectId,
+  getProjectPreviewSources,
+} from "./ProjectShowcaseCover";
 
 /* ─────────────────────────────────────────────
    Project Thumbnail / Website Preview Component
@@ -15,11 +19,7 @@ function ProjectThumbnailPreview({ project }: { project: Project }) {
   const [imageError, setImageError] = useState(false);
 
   const targetUrl = project.url || project.demoUrl;
-  
-  // Priority: 1. Custom Image Path/URL -> 2. Auto-generated screenshot from live/demo URL
-  const initialSrc =
-    project.image ||
-    (targetUrl ? `https://s0.wp.com/mshots/v1/${encodeURIComponent(targetUrl)}?w=1000` : null);
+  const { primary: initialSrc } = getProjectPreviewSources(project);
 
   // Extract a clean domain/label for the browser mockup address bar
   const isVercel = Boolean(targetUrl && targetUrl.includes("vercel.app"));
@@ -208,6 +208,14 @@ export default function ProjectsSection() {
     setActiveProject(activeProject === index ? null : index);
   };
 
+  const selectProjectFromJourney = (projectId: string) => {
+    setActiveProject(projectId);
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`project-row-${projectId}`);
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   return (
     <section className="proj-ledger-section">
       <div className="container-custom">
@@ -223,7 +231,15 @@ export default function ProjectsSection() {
             </p>
           </div>
         </div>
+      </div>
 
+      {/* ── Full-Bleed Edge-to-Edge Project Evolution Journey ── */}
+      <ProjectShowcaseCover
+        projects={PROJECTS}
+        onSelectProject={selectProjectFromJourney}
+      />
+
+      <div className="container-custom">
         {/* ── Ledger Container ── */}
         <div className="proj-ledger-container">
           {/* Table Header (Desktop only - NO numbers) */}
@@ -237,12 +253,13 @@ export default function ProjectsSection() {
           {/* Table Body */}
           <div className="proj-ledger-body">
             {PROJECTS.map((project, idx) => {
-              const projectId = project.slug || project.title || `proj-${idx}`;
+              const projectId = getProjectId(project, idx);
               const isActive = activeProject === projectId;
 
               return (
                 <div 
-                  key={projectId} 
+                  key={projectId}
+                  id={`project-row-${projectId}`}
                   className={`proj-ledger-row ${isActive ? "active" : ""}`}
                 >
                   {/* Visible Row Header (NO numbers) */}
@@ -378,7 +395,7 @@ export default function ProjectsSection() {
 
         /* ── Header ── */
         .proj-ledger-intro {
-          margin-bottom: 5rem;
+          margin-bottom: 2rem;
         }
         .proj-eyebrow {
           font-family: var(--font-poppins), sans-serif;
@@ -450,6 +467,7 @@ export default function ProjectsSection() {
         .proj-ledger-row {
           border-bottom: 1px solid var(--border);
           transition: background 0.3s ease;
+          scroll-margin-top: 96px;
         }
         .proj-ledger-row:hover {
           background: color-mix(in srgb, var(--foreground) 2%, transparent);
