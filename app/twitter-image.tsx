@@ -11,7 +11,7 @@ export const size = {
   height: 630,
 };
 
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default async function TwitterImage() {
   return renderHeroOgImage();

@@ -15,6 +15,8 @@ export const OG_IMAGE_SIZE = {
 export const OG_IMAGE_ALT =
   "Portfolio of Josua Ronaldo — Frontend Engineer, Business Analyst & UI/UX Designer";
 
+const WHATSAPP_SAFE_MAX_BYTES = 260_000;
+
 const MIME_BY_EXT: Record<string, string> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -22,14 +24,47 @@ const MIME_BY_EXT: Record<string, string> = {
   ".webp": "image/webp",
 };
 
-async function readPublicImageDataUri(publicPath: string): Promise<string | null> {
+type SharpFactory = typeof import("sharp");
+
+async function loadSharp(): Promise<SharpFactory | null> {
+  try {
+    const mod = (await import("sharp")) as unknown as {
+      default?: SharpFactory;
+    } & SharpFactory;
+    return typeof mod.default === "function" ? mod.default : mod;
+  } catch {
+    return null;
+  }
+}
+
+async function readPublicImageDataUri(
+  publicPath: string,
+  options?: { maxWidth?: number; asJpeg?: boolean }
+): Promise<string | null> {
   try {
     const cleanRel = publicPath.replace(/^\/+/, "");
     const absPath = path.join(process.cwd(), "public", cleanRel);
     const ext = path.extname(absPath).toLowerCase();
+    const rawBuffer = await readFile(absPath);
+
+    if (options?.maxWidth) {
+      const sharp = await loadSharp();
+      if (sharp) {
+        const pipeline = sharp(rawBuffer).resize({
+          width: options.maxWidth,
+          withoutEnlargement: true,
+        });
+        if (options.asJpeg) {
+          const out = await pipeline.jpeg({ quality: 82 }).toBuffer();
+          return `data:image/jpeg;base64,${out.toString("base64")}`;
+        }
+        const out = await pipeline.png({ compressionLevel: 8 }).toBuffer();
+        return `data:image/png;base64,${out.toString("base64")}`;
+      }
+    }
+
     const mime = MIME_BY_EXT[ext] ?? "image/png";
-    const buffer = await readFile(absPath);
-    return `data:${mime};base64,${buffer.toString("base64")}`;
+    return `data:${mime};base64,${rawBuffer.toString("base64")}`;
   } catch {
     return null;
   }
@@ -68,10 +103,9 @@ async function loadGoogleFont(
   }
 }
 
-const NAV_ITEMS = ["Home", "About", "Experience", "Project", "Awards", "Contact"];
-const DISCIPLINES = ["Business Analysis", "UI/UX Design", "Frontend Dev"];
+const NAV_ITEMS = ["Home", "About", "Experience", "Project", "Awards", "Gallery", "Contact"];
 
-export async function renderHeroOgImage(): Promise<ImageResponse> {
+async function renderHeroPngResponse(): Promise<ImageResponse> {
   const [
     coverDataUri,
     portraitDataUri,
@@ -80,9 +114,9 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
     poppinsRegular,
     poppinsSemiBold,
   ] = await Promise.all([
-    readPublicImageDataUri(HERO_COVER_IMAGE),
-    readPublicImageDataUri(HERO_PORTRAIT_IMAGE),
-    readPublicImageDataUri("/images/logo.png"),
+    readPublicImageDataUri(HERO_COVER_IMAGE, { maxWidth: 1200, asJpeg: true }),
+    readPublicImageDataUri(HERO_PORTRAIT_IMAGE, { maxWidth: 640 }),
+    readPublicImageDataUri("/images/logo.png", { maxWidth: 120 }),
     loadGoogleFont("Montserrat", 800),
     loadGoogleFont("Poppins", 400),
     loadGoogleFont("Poppins", 600),
@@ -128,12 +162,12 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
           height: "100%",
           display: "flex",
           position: "relative",
-          backgroundColor: "#ffffff",
+          backgroundColor: "#020617",
           overflow: "hidden",
           fontFamily: poppinsRegular ? "Poppins, sans-serif" : "sans-serif",
         }}
       >
-        {/* ── Ambient Subtle Gradients (mirroring .hero-orb-1 & .hero-orb-2) ── */}
+        {/* ── Subtle Ambient Orbs (mirroring dark-mode .hero-orb-1 & .hero-orb-2) ── */}
         <div
           style={{
             position: "absolute",
@@ -143,7 +177,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             height: 520,
             display: "flex",
             backgroundImage:
-              "radial-gradient(circle, rgba(99,102,241,0.12) 0%, rgba(99,102,241,0) 70%)",
+              "radial-gradient(circle, rgba(99,102,241,0.20) 0%, rgba(99,102,241,0) 70%)",
           }}
         />
         <div
@@ -155,18 +189,18 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             height: 520,
             display: "flex",
             backgroundImage:
-              "radial-gradient(circle, rgba(14,165,233,0.12) 0%, rgba(14,165,233,0) 70%)",
+              "radial-gradient(circle, rgba(14,165,233,0.18) 0%, rgba(14,165,233,0) 70%)",
           }}
         />
 
-        {/* ── Top Cover Banner (exact homepage cover + smooth white melt) ── */}
+        {/* ── Top Cover Banner (exact homepage cover melting into #020617) ── */}
         <div
           style={{
             position: "absolute",
             top: 52,
             left: 0,
             width: 1200,
-            height: 332,
+            height: 360,
             display: "flex",
             overflow: "hidden",
           }}
@@ -177,10 +211,10 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               src={coverDataUri}
               alt=""
               width={1200}
-              height={332}
+              height={360}
               style={{
                 width: 1200,
-                height: 332,
+                height: 360,
                 objectFit: "cover",
                 objectPosition: HERO_COVER_POSITION,
               }}
@@ -189,15 +223,15 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             <div
               style={{
                 width: 1200,
-                height: 332,
+                height: 360,
                 display: "flex",
                 backgroundImage:
-                  "linear-gradient(180deg, #e2e8f0 0%, #f8fafc 60%, #ffffff 100%)",
+                  "linear-gradient(180deg, #0f172a 0%, #020617 100%)",
               }}
             />
           )}
 
-          {/* Smooth multi-stop fade into #ffffff */}
+          {/* Smooth dark-mode melt into #020617 */}
           <div
             style={{
               position: "absolute",
@@ -207,16 +241,16 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               bottom: 0,
               display: "flex",
               backgroundImage:
-                "linear-gradient(to bottom, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0.34) 48%, rgba(255,255,255,0.72) 72%, rgba(255,255,255,0.95) 89%, #ffffff 100%)",
+                "linear-gradient(to bottom, rgba(2,6,23,0.05) 0%, rgba(2,6,23,0.12) 28%, rgba(2,6,23,0.46) 54%, rgba(2,6,23,0.84) 78%, #020617 100%)",
             }}
           />
         </div>
 
-        {/* ── Huge Background Watermark Name (mirroring .hero-bg-text-wrapper) ── */}
+        {/* ── Huge Background Display Name (mirroring .hero-bg-text-wrapper) ── */}
         <div
           style={{
             position: "absolute",
-            top: 126,
+            top: 170,
             left: 0,
             width: 1200,
             display: "flex",
@@ -228,12 +262,12 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
           <span
             style={{
               fontFamily: montserratBlack ? "Montserrat, sans-serif" : "sans-serif",
-              fontSize: 158,
+              fontSize: 164,
               fontWeight: 800,
               lineHeight: 0.84,
               letterSpacing: "-0.04em",
               textTransform: "uppercase",
-              color: "rgba(15, 23, 42, 0.065)",
+              color: "rgba(226, 232, 240, 0.065)",
             }}
           >
             JOSUA
@@ -241,12 +275,12 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
           <span
             style={{
               fontFamily: montserratBlack ? "Montserrat, sans-serif" : "sans-serif",
-              fontSize: 158,
+              fontSize: 164,
               fontWeight: 800,
               lineHeight: 0.84,
               letterSpacing: "-0.04em",
               textTransform: "uppercase",
-              color: "rgba(15, 23, 42, 0.045)",
+              color: "rgba(226, 232, 240, 0.045)",
             }}
           >
             RONALDO
@@ -261,7 +295,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               bottom: 0,
               left: 0,
               width: 1200,
-              height: 492,
+              height: 472,
               display: "flex",
               justifyContent: "center",
               alignItems: "flex-end",
@@ -271,11 +305,11 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             <img
               src={portraitDataUri}
               alt="Josua Ronaldo"
-              width={500}
-              height={476}
+              width={480}
+              height={460}
               style={{
-                width: 500,
-                height: 476,
+                width: 480,
+                height: 460,
                 objectFit: "contain",
                 objectPosition: "center bottom",
               }}
@@ -290,14 +324,14 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             bottom: 0,
             left: 0,
             width: 1200,
-            height: 76,
+            height: 78,
             display: "flex",
             backgroundImage:
-              "linear-gradient(to top, #ffffff 0%, rgba(255,255,255,0.65) 45%, rgba(255,255,255,0) 100%)",
+              "linear-gradient(to top, #020617 0%, rgba(2,6,23,0.72) 45%, rgba(2,6,23,0) 100%)",
           }}
         />
 
-        {/* ── Minimal Top Navbar Capture (mirroring Navbar.tsx) ── */}
+        {/* ── Top Navbar Capture (mirroring dark-mode Navbar.tsx) ── */}
         <div
           style={{
             position: "absolute",
@@ -310,8 +344,8 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "rgba(255, 255, 255, 0.94)",
-            borderBottom: "1px solid rgba(226, 232, 240, 0.9)",
+            backgroundColor: "rgba(2, 6, 23, 0.94)",
+            borderBottom: "1px solid rgba(30, 41, 59, 0.85)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -330,7 +364,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
                   fontFamily: montserratBlack ? "Montserrat, sans-serif" : "sans-serif",
                   fontSize: 20,
                   fontWeight: 800,
-                  color: "#0f172a",
+                  color: "#38bdf8",
                 }}
               >
                 JR
@@ -338,7 +372,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
             )}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             {NAV_ITEMS.map((item) => {
               const isActive = item === "Home";
               return (
@@ -355,7 +389,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
                     style={{
                       fontSize: 13,
                       fontWeight: isActive ? 600 : 400,
-                      color: isActive ? "#0f172a" : "#64748b",
+                      color: isActive ? "#f8fafc" : "#94a3b8",
                     }}
                   >
                     {item}
@@ -366,7 +400,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
                         width: 4,
                         height: 4,
                         borderRadius: 999,
-                        backgroundColor: "#0f172a",
+                        backgroundColor: "#f8fafc",
                       }}
                     />
                   ) : null}
@@ -380,100 +414,95 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              paddingLeft: 12,
-              paddingRight: 12,
-              height: 30,
-              borderRadius: 999,
-              border: "1px solid #e2e8f0",
-              backgroundColor: "#f8fafc",
-              fontSize: 11,
-              fontWeight: 600,
-              color: "#475569",
+              width: 32,
+              height: 32,
+              borderRadius: 10,
+              border: "1px solid rgba(51, 65, 85, 0.9)",
+              backgroundColor: "rgba(15, 23, 42, 0.85)",
             }}
           >
-            josuaronaldo.my.id
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#e2e8f0"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
           </div>
         </div>
 
-        {/* ── Left Panel: / ABOUT Card (mirroring .hero-panel-left) ── */}
+        {/* ── Left Panel: Dark Glass / ABOUT Card ── */}
         <div
           style={{
             position: "absolute",
-            left: 48,
-            top: 256,
-            width: 378,
+            left: 52,
+            top: 248,
+            width: 390,
             display: "flex",
             flexDirection: "column",
-            padding: "24px 26px",
+            padding: "26px 28px",
             borderRadius: 26,
-            backgroundColor: "rgba(255, 255, 255, 0.88)",
-            border: "1px solid rgba(226, 232, 240, 0.95)",
-            boxShadow: "0 20px 44px -14px rgba(15, 23, 42, 0.14)",
+            backgroundColor: "rgba(15, 23, 42, 0.82)",
+            border: "1px solid rgba(148, 163, 184, 0.18)",
+            boxShadow: "0 24px 50px -12px rgba(0, 0, 0, 0.55)",
           }}
         >
           <span
             style={{
               fontSize: 11,
               fontWeight: 600,
-              letterSpacing: "0.18em",
+              letterSpacing: "0.2em",
               textTransform: "uppercase",
-              color: "#64748b",
-              marginBottom: 10,
+              color: "#94a3b8",
+              marginBottom: 14,
             }}
           >
             / ABOUT
           </span>
           <span
             style={{
-              fontFamily: montserratBlack ? "Montserrat, sans-serif" : "sans-serif",
-              fontSize: 26,
-              fontWeight: 800,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.15,
-              color: "#0f172a",
-              marginBottom: 10,
+              fontSize: 16,
+              fontWeight: 400,
+              lineHeight: 1.65,
+              color: "#e2e8f0",
+              marginBottom: 14,
             }}
           >
-            Josua Ronaldo
+            Transforming business needs into scalable, user-centric digital solutions through Business Analysis, UI/UX Design, and Frontend Development.
           </span>
           <span
             style={{
-              fontSize: 14,
-              fontWeight: 400,
-              lineHeight: 1.55,
-              color: "#475569",
-              marginBottom: 16,
+              fontFamily: montserratBlack ? "Montserrat, sans-serif" : "sans-serif",
+              fontSize: 13,
+              fontWeight: 800,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#38bdf8",
             }}
           >
-            Transforming business needs into scalable, user-centric digital solutions.
+            JOSUA RONALDO · PORTFOLIO
           </span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {DISCIPLINES.map((label) => (
-              <div
-                key={label}
-                style={{
-                  display: "flex",
-                  padding: "5px 10px",
-                  borderRadius: 999,
-                  backgroundColor: "#f1f5f9",
-                  border: "1px solid #e2e8f0",
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: "#0f172a",
-                }}
-              >
-                {label}
-              </div>
-            ))}
-          </div>
         </div>
 
-        {/* ── Right Panel: Status Pill & CTA (mirroring .hero-panel-right) ── */}
+        {/* ── Right Panel: Status Pill & White CTA (matching dark-mode Hero) ── */}
         <div
           style={{
             position: "absolute",
-            right: 48,
-            top: 256,
+            right: 52,
+            top: 252,
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-end",
@@ -485,11 +514,11 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               display: "flex",
               alignItems: "center",
               gap: 9,
-              padding: "10px 18px",
+              padding: "11px 20px",
               borderRadius: 999,
-              backgroundColor: "rgba(255, 255, 255, 0.92)",
-              border: "1px solid rgba(226, 232, 240, 0.95)",
-              boxShadow: "0 12px 26px -10px rgba(15, 23, 42, 0.12)",
+              backgroundColor: "rgba(15, 23, 42, 0.86)",
+              border: "1px solid rgba(148, 163, 184, 0.22)",
+              boxShadow: "0 12px 28px -8px rgba(0, 0, 0, 0.45)",
             }}
           >
             <div
@@ -504,7 +533,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               style={{
                 fontSize: 14,
                 fontWeight: 600,
-                color: "#0f172a",
+                color: "#f8fafc",
               }}
             >
               Open to work
@@ -518,15 +547,15 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               gap: 8,
               padding: "13px 24px",
               borderRadius: 999,
-              backgroundColor: "#0f172a",
-              boxShadow: "0 16px 32px -10px rgba(15, 23, 42, 0.30)",
+              backgroundColor: "#ffffff",
+              boxShadow: "0 16px 32px -10px rgba(0, 0, 0, 0.45)",
             }}
           >
             <span
               style={{
                 fontSize: 15,
                 fontWeight: 600,
-                color: "#ffffff",
+                color: "#020617",
               }}
             >
               Get Resume
@@ -536,7 +565,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               height="16"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#ffffff"
+              stroke="#020617"
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -547,7 +576,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
           </div>
         </div>
 
-        {/* ── Bottom Floating Dock (mirroring .hero-bottom-dock) ── */}
+        {/* ── Bottom Floating Dark Dock (mirroring .hero-bottom-dock) ── */}
         <div
           style={{
             position: "absolute",
@@ -565,9 +594,9 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               gap: 16,
               padding: "10px 22px",
               borderRadius: 999,
-              backgroundColor: "rgba(255, 255, 255, 0.94)",
-              border: "1px solid rgba(226, 232, 240, 0.95)",
-              boxShadow: "0 14px 32px -10px rgba(15, 23, 42, 0.14)",
+              backgroundColor: "rgba(15, 23, 42, 0.90)",
+              border: "1px solid rgba(148, 163, 184, 0.22)",
+              boxShadow: "0 14px 32px -10px rgba(0, 0, 0, 0.5)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
@@ -588,7 +617,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: "#0f172a",
+                  color: "#f8fafc",
                 }}
               >
                 Jakarta, ID
@@ -599,7 +628,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               style={{
                 width: 1,
                 height: 15,
-                backgroundColor: "#cbd5e1",
+                backgroundColor: "rgba(148, 163, 184, 0.35)",
               }}
             />
 
@@ -607,7 +636,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               style={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#2563eb",
+                color: "#38bdf8",
               }}
             >
               WIB · UTC+7
@@ -617,7 +646,7 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               style={{
                 width: 1,
                 height: 15,
-                backgroundColor: "#cbd5e1",
+                backgroundColor: "rgba(148, 163, 184, 0.35)",
               }}
             />
 
@@ -625,10 +654,10 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
               style={{
                 fontSize: 13,
                 fontWeight: 400,
-                color: "#475569",
+                color: "#cbd5e1",
               }}
             >
-              Portfolio
+              josuaronaldo.my.id
             </span>
           </div>
         </div>
@@ -639,4 +668,44 @@ export async function renderHeroOgImage(): Promise<ImageResponse> {
       ...(fonts.length > 0 ? { fonts } : {}),
     }
   );
+}
+
+/**
+ * Renders the Homepage Top Hero preview as a WhatsApp-safe compressed JPEG (< 260 KB).
+ * WhatsApp drops og:image thumbnails above ~300 KB and falls back to apple-touch-icon,
+ * so compressing the Satori PNG into mozjpeg ensures consistent previews across platforms.
+ */
+export async function renderHeroOgImage(): Promise<Response> {
+  const pngResponse = await renderHeroPngResponse();
+  const sharp = await loadSharp();
+
+  if (!sharp) {
+    return pngResponse;
+  }
+
+  try {
+    const pngBuffer = Buffer.from(await pngResponse.arrayBuffer());
+
+    let jpegBuffer = await sharp(pngBuffer)
+      .flatten({ background: "#020617" })
+      .jpeg({ quality: 82, mozjpeg: true, progressive: true })
+      .toBuffer();
+
+    if (jpegBuffer.byteLength > WHATSAPP_SAFE_MAX_BYTES) {
+      jpegBuffer = await sharp(pngBuffer)
+        .flatten({ background: "#020617" })
+        .jpeg({ quality: 68, mozjpeg: true, progressive: true })
+        .toBuffer();
+    }
+
+    return new Response(new Uint8Array(jpegBuffer), {
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": String(jpegBuffer.byteLength),
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  } catch {
+    return pngResponse;
+  }
 }
