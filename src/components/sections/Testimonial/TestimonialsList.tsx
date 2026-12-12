@@ -3,7 +3,6 @@
 // Cards offset vertically by index for an organic masonry rhythm.
 // Hover pauses the animation; individual card hover lifts opacity to 1.
 
-import { unstable_noStore as noStore } from "next/cache";
 import { Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -70,15 +69,20 @@ function Avatar({ name, index }: { name: string; index: number }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default async function TestimonialsTicker() {
-  noStore();
+  let items: Testimonial[] = [];
 
-  const { data } = await supabase
-    .from("testimonials")
-    .select("*")
-    .eq("approved", true)
-    .order("created_at", { ascending: false });
+  try {
+    const { data } = await supabase
+      .from("testimonials")
+      .select("*")
+      .eq("approved", true)
+      .order("created_at", { ascending: false })
+      .abortSignal(AbortSignal.timeout(3000));
 
-  const items = (data ?? []) as Testimonial[];
+    items = (data ?? []) as Testimonial[];
+  } catch {
+    items = [];
+  }
 
   if (items.length === 0) {
     return (

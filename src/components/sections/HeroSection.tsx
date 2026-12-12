@@ -13,17 +13,7 @@ import {
 import { motion, useScroll, useTransform } from "framer-motion";
 import { LifeSeconds } from "./LifeSeconds";
 import LiveTime from "@/components/ui/LiveTime";
-
-/**
- * Path gambar cover pada bagian atas Hero.
- * Isi dengan path lokal di /public (misal "/images/dashboard/hero-cover.jpg") atau URL gambar.
- */
-const HERO_COVER_IMAGE = "/images/dashboard/cover-dashboard.png";
-/**
- * Posisi fokus gambar cover (object-position).
- * Makin besar % vertikal (misal "center 70%" – "center 85%") -> isi gambar makin naik ke atas.
- */
-const HERO_COVER_POSITION = "center 48%";
+import { HERO_COVER_IMAGE, HERO_COVER_POSITION } from "@/config/hero";
 
 type HeroSectionProps = {
   coverImage?: string;

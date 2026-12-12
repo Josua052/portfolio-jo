@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
@@ -6,6 +7,7 @@ import { Montserrat, Poppins } from "next/font/google";
 import MusicPlayer from "@/components/common/MusicPlayer";
 import { Analytics } from "@vercel/analytics/next";
 import { AOSInit } from "@/components/providers/AOSInit";
+import { SITE_URL } from "@/config/hero";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -20,9 +22,33 @@ const poppins = Poppins({
   display: "swap",
 });
 
-export const metadata = {
+const DEFAULT_DESCRIPTION =
+  "Transforming business needs into scalable, user-centric digital solutions through Business Analysis, UI/UX Design, and Frontend Development.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: "Portfolio of Josua Ronaldo",
+  description: DEFAULT_DESCRIPTION,
   icons: {
     icon: "/logo.png",
+    apple: "/logo.png",
+  },
+  openGraph: {
+    title: "Portfolio of Josua Ronaldo",
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Josua Ronaldo Portfolio",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portfolio of Josua Ronaldo",
+    description: DEFAULT_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 

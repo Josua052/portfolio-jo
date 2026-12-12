@@ -1,30 +1,37 @@
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import HeroSection from "@/components/sections/HeroSection";
+import { SITE_URL } from "@/config/hero";
 
 const AtGlanceSection = dynamic(() => import("@/components/sections/Home/AtGlanceSection"), { ssr: true });
 const AboutQuotes = dynamic(() => import("@/components/sections/About/Quotes"), { ssr: true });
 const ContactSection = dynamic(() => import("@/components/sections/Home/ContactSection"), { ssr: true });
 const TestimonialsSection = dynamic(() => import("@/components/sections/Testimonial/TestimonialsSection"), { ssr: true });
 
-export const metadata = {
+// Revalidate every 60s so social/WhatsApp link-preview crawlers always get an instant edge response
+export const revalidate = 60;
+
+const HOME_DESCRIPTION =
+  "Explore my projects, skills, and experience in Business Analysis, UI/UX Design, and Frontend Development.";
+
+export const metadata: Metadata = {
   title: "Portfolio of Josua | Homepage",
-  description: "Homepage of Josua Ronaldo",
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: SITE_URL,
+  },
   openGraph: {
     title: "Portfolio of Josua Ronaldo",
-    description:
-      "Explore my projects, skills, and experience in web development & design.",
-    url: "https://www.josuaronaldo.my.id",
+    description: HOME_DESCRIPTION,
+    url: SITE_URL,
     siteName: "Josua Ronaldo Portfolio",
-    images: [
-      {
-        url: "https://www.josuaronaldo.my.id/cover1.png",
-        width: 1200,
-        height: 630,
-        alt: "Josua Ronaldo Portfolio",
-      },
-    ],
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portfolio of Josua Ronaldo",
+    description: HOME_DESCRIPTION,
   },
 };
 

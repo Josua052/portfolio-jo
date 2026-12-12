@@ -22,6 +22,63 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     index: "00",
+    slug: "JofinPersonalFinance",
+    title: "Jofin – Personal Finance & Budgeting Mobile App",
+    subtitle: "Offline-First Personal Finance, Budgeting & Liability Tracker",
+    company: "Personal Project · Self-Initiated",
+    period: "Sep – Dec 2026",
+    role: "Mobile Software Engineer & System Architect",
+    url: null,
+    demoUrl: "https://money-management-jo-mobile.vercel.app/",
+    detailRoute: "/project/JofinPersonalFinance",
+    githubUrl: null,
+    status: "featured",
+    description: [
+      "Engineered an offline-first personal finance mobile application using Flutter and Riverpod, prioritizing instant local responsiveness and privacy-focused balance masking across dashboard and analytics views.",
+      "Architected a dual-layer persistence pipeline with Drift (SQLite) as the primary local source of truth and opportunistic, non-destructive cloud synchronization to Supabase via an ordered sync queue and timestamp-based conflict resolution.",
+      "Implemented multi-account wallet tracking, per-source income attribution, credit/PayLater liability accumulation logic, category budgeting with local threshold alerts, and monthly-scoped transaction history with multi-criteria filtering.",
+      "Configured dual-target builds supporting native Android APK releases alongside an embedded, dashboard-first Flutter Web demo deployment on Vercel for interactive mobile mockup previews.",
+    ],
+    architectureHighlights: [
+      {
+        title: "Offline-First Drift (SQLite) & Sync Queue",
+        desc: "Local SQLite database acts as the primary data source with a queued background sync mechanism to Supabase PostgreSQL.",
+      },
+      {
+        title: "Reactive Riverpod & GoRouter Architecture",
+        desc: "Modular provider-driven state management paired with declarative routing and dashboard-first web preview bootstrapping.",
+      },
+      {
+        title: "Granular Financial & Liability Logic",
+        desc: "Tracks multi-wallet balances, per-source income, PayLater/credit liabilities, and configurable monthly budget rollovers.",
+      },
+      {
+        title: "Privacy & Multi-Provider Auth",
+        desc: "Supports Google Sign-In, Supabase authentication, secure token storage, biometric lock, and masked balance views on startup.",
+      },
+    ],
+    keyFeatures: [
+      "Privacy-first Financial Dashboard with balance visibility toggle",
+      "Multi-Account, Wallet & Credit / PayLater Liability Tracking",
+      "Income Attribution by Source & Category Budgeting Alerts",
+      "Monthly-Scoped Transaction History with Multi-Criteria Filters",
+      "Offline-First Persistence with Non-Destructive Supabase Sync",
+      "Interactive Financial Charts & Dual-Target Web/Android Builds",
+    ],
+    tech: [
+      "Flutter",
+      "Dart",
+      "Riverpod",
+      "Drift (SQLite)",
+      "Supabase",
+      "GoRouter",
+      "fl_chart",
+      "Vercel",
+    ],
+    category: "Fintech · Mobile App",
+  },
+  {
+    index: "01",
     slug: "AutomotiveAftermarketSupplyChainEnterprise",
     title: "Automotive Aftermarket & Supply Chain Enterprise",
     subtitle: "Enterprise Inventory & Workshop Management Platform",
@@ -87,7 +144,7 @@ export const PROJECTS: Project[] = [
     category: "Supply Chain · Enterprise",
   },
   {
-    index: "01",
+    index: "02",
     slug: "RestaurantSaaS",
     title: "Multi-Tenant Restaurant & F&B SaaS",
     subtitle: "Enterprise Multi-Tenant Restaurant & F&B SaaS Ecosystem",
@@ -151,7 +208,7 @@ export const PROJECTS: Project[] = [
     category: "SaaS · Multi-Tenant · Web App",
   },
   {
-    index: "02",
+    index: "03",
     title: "Degiva Sukses Indonesia",
     subtitle: "Corporate Website",
     company: "PT. Degiva Sukses Indonesia",
@@ -167,7 +224,7 @@ export const PROJECTS: Project[] = [
     category: "Corporate · Web",
   },
   {
-    index: "03",
+    index: "04",
     title: "Artha Mitra Berkarya",
     subtitle: "Construction Company Platform",
     company: "PT. Artha Mitra Berkarya",
@@ -183,7 +240,7 @@ export const PROJECTS: Project[] = [
     category: "Construction · Web",
   },
   {
-    index: "04",
+    index: "05",
     title: "Unicate",
     subtitle: "Featured Community Platform",
     company: "Infinite Learning · Apple Developer Academy",
@@ -199,7 +256,7 @@ export const PROJECTS: Project[] = [
     category: "Community · Web App",
   },
   {
-    index: "05",
+    index: "06",
     title: "OneClick Dokter",
     subtitle: "Healthcare Web Application",
     company: "Infinite Learning · Apple Developer Academy",
@@ -215,7 +272,7 @@ export const PROJECTS: Project[] = [
     category: "Healthcare · Web App",
   },
   {
-    index: "06",
+    index: "07",
     title: "Freedom",
     subtitle: "Social Impact Web Application",
     company: "Infinite Learning · Apple Developer Academy",
@@ -231,7 +288,7 @@ export const PROJECTS: Project[] = [
     category: "Social Impact · Web App",
   },
   {
-    index: "07",
+    index: "08",
     title: "Research Student – Final Thesis",
     subtitle: "Thesis Web Application",
     company: "-",
@@ -247,7 +304,7 @@ export const PROJECTS: Project[] = [
     category: "Thesis · Web App",
   },
   {
-    index: "08",
+    index: "09",
     title: "Online Bus Ticket Booking Application Project",
     subtitle: "Thesis Web Application",
     company: "-",
@@ -265,7 +322,7 @@ export const PROJECTS: Project[] = [
     category: "Thesis · Mobile App",
   },
   {
-    index: "09",
+    index: "10",
     title: "Collaborative Bus Tracking Project",
     subtitle: "Project Student Web Application",
     company: "Project Last Exam",
