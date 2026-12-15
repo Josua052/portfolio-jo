@@ -444,10 +444,12 @@ async function encodeAudioBufferToAac(
     output: (chunk, metadata) => {
       if (metadata?.decoderConfig?.description) {
         const desc = metadata.decoderConfig.description;
-        asc =
-          desc instanceof ArrayBuffer
-            ? new Uint8Array(desc.slice(0))
-            : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
+        const view = ArrayBuffer.isView(desc)
+          ? new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength)
+          : new Uint8Array(desc);
+        const copy = new Uint8Array(view.byteLength);
+        copy.set(view);
+        asc = copy;
       }
       const buf = new Uint8Array(chunk.byteLength);
       chunk.copyTo(buf);
@@ -596,12 +598,12 @@ export async function exportPromoVideo(
       output: (chunk, metadata) => {
         if (!avcDescription && metadata?.decoderConfig?.description) {
           const desc = metadata.decoderConfig.description;
-          avcDescription =
-            desc instanceof ArrayBuffer
-              ? new Uint8Array(desc.slice(0))
-              : new Uint8Array(
-                  desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength)
-                );
+          const view = ArrayBuffer.isView(desc)
+            ? new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength)
+            : new Uint8Array(desc);
+          const copy = new Uint8Array(view.byteLength);
+          copy.set(view);
+          avcDescription = copy;
         }
         const buf = new Uint8Array(chunk.byteLength);
         chunk.copyTo(buf);
