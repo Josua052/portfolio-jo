@@ -7,7 +7,7 @@ export const PROMO_AUDIO_CHANNELS = 2;
  * Opsional: Simpan MP3/WAV favorit Anda di `public/audio/backsound.mp3`
  * lalu isi `export const DEFAULT_BACKSOUND_URL = "/audio/backsound.mp3";`
  */
-export const DEFAULT_BACKSOUND_URL = "";
+export const DEFAULT_BACKSOUND_URL: string = "";
 
 export type PromoAudioMixOptions = {
   customBacksound?: AudioBuffer | null;
